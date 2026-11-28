@@ -11,7 +11,8 @@ interface ClayInputProps extends ComponentPropsWithoutRef<"input"> {
 export function ClayInput({ label, hint, error, id, className, ...props }: ClayInputProps) {
   const autoId = useId();
   const inputId = id ?? autoId;
-  const hintId = hint ? `${inputId}-hint` : undefined;
+  // The hint is hidden while an error shows, so only reference it when visible.
+  const hintId = hint && !error ? `${inputId}-hint` : undefined;
   const errorId = error ? `${inputId}-error` : undefined;
 
   return (

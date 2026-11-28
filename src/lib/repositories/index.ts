@@ -11,6 +11,9 @@ export { resetMockData } from "./mockRepository";
  */
 const provider = process.env.DATA_PROVIDER ?? "mock";
 
+/** True while running on mock data. The login page shows demo accounts only in this mode. */
+export const IS_MOCK_PROVIDER = provider === "mock";
+
 function select(): Repository {
   switch (provider) {
     case "mock":

@@ -1,6 +1,6 @@
-import { DesignPreview } from "./DesignPreview";
+import { LoginScreen } from "@/components/auth/LoginScreen";
 
-/** Phase 0 placeholder: design-system preview. Phase 1 replaces this with the No Gaji login screen. */
+/** Halaman Log Masuk (No Gaji). */
 export default function Home() {
-  return <DesignPreview />;
+  return <LoginScreen />;
 }
