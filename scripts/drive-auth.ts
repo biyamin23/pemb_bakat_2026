@@ -2,7 +2,8 @@
  * One-time Google sign-in for Drive uploads when the photo/form folders are in a personal
  * My Drive (a Service Account has no storage quota there).
  *
- *   npm run drive-auth
+ *   npm run drive-auth            # prints the refresh token
+ *   npm run drive-auth -- --save  # writes it into .env.local without printing it
  *
  * Needs GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET in .env.local (OAuth client of
  * type "Desktop app"). Sign in with the Google account that OWNS both folders. The script
@@ -10,6 +11,7 @@
  * Uses the loopback flow on 127.0.0.1 with PKCE and a random state value.
  */
 import { exec } from "node:child_process";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { drive as driveApi } from "@googleapis/drive";
@@ -100,6 +102,18 @@ async function main() {
     }
   }
 
+  if (process.argv.includes("--save")) {
+    // Write the token into .env.local without showing it on screen.
+    const path = ".env.local";
+    const current = existsSync(path) ? readFileSync(path, "utf8") : "";
+    const line = `GOOGLE_OAUTH_REFRESH_TOKEN=${tokens.refresh_token}`;
+    const next = /^GOOGLE_OAUTH_REFRESH_TOKEN=.*$/m.test(current)
+      ? current.replace(/^GOOGLE_OAUTH_REFRESH_TOKEN=.*$/m, line)
+      : `${current.replace(/\n?$/, "\n")}${line}\n`;
+    writeFileSync(path, next);
+    console.log("\n✓ GOOGLE_OAUTH_REFRESH_TOKEN disimpan dalam .env.local (tidak dipaparkan). Rahsiakan fail ini.");
+    return;
+  }
   console.log("\nTambah baris ini ke .env.local (dan Environment Variables Vercel). Rahsiakan — ia memberi akses Drive akaun ini:\n");
   console.log(`GOOGLE_OAUTH_REFRESH_TOKEN=${tokens.refresh_token}\n`);
 }
