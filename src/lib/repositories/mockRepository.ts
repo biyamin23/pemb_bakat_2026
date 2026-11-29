@@ -115,6 +115,29 @@ export const mockRepository: Repository = {
     return clone(row) as unknown as TableMap[typeof table];
   },
 
+  async createMany(table, inputs) {
+    const store = load();
+    const key = keyOf(table);
+    const rows = store[table] as unknown as Row[];
+    const before = rows.length;
+    const created: Row[] = [];
+    for (const input of inputs) {
+      const row: Row = { ...input };
+      if (row[key] === undefined || row[key] === "") row[key] = newId(table);
+      if (rows.some((r) => idOf(table, r) === idOf(table, row))) {
+        rows.length = before;
+        throw new Error(`${table}: rekod dengan ${key} "${idOf(table, row)}" sudah wujud`);
+      }
+      rows.push(clone(row));
+      created.push(row);
+    }
+    if (!save(store)) {
+      rows.length = before;
+      throw new Error(STORAGE_FULL_MESSAGE);
+    }
+    return clone(created) as unknown as TableMap[typeof table][];
+  },
+
   async update(table, id, patch) {
     const store = load();
     const rows = store[table] as unknown as Row[];

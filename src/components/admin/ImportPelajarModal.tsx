@@ -59,7 +59,15 @@ export function ImportPelajarModal({ existingNoMaktab, onClose, onImported }: Im
   async function save() {
     if (!user || baru.length === 0) return;
     setSaving(true);
-    for (const row of baru) await repository.create("Pelajar", { ...row.pelajar, aktif: true });
+    setError(undefined);
+    try {
+      // One write for the whole file (Google Sheets allows ~60 requests a minute).
+      await repository.createMany("Pelajar", baru.map((row) => ({ ...row.pelajar, aktif: true })));
+    } catch (e) {
+      setError((e as Error).message);
+      setSaving(false);
+      return;
+    }
     await writeAudit(
       user,
       "IMPORT_PELAJAR",

@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { FileText, Plus } from "lucide-react";
+import { FileText, Plus, Upload } from "lucide-react";
 import { ADMIN_SECTIONS, AdminFrame } from "@/components/admin/AdminFrame";
 import { RowActions } from "@/components/admin/RowActions";
 import { useAuth } from "@/components/auth/AuthContext";
 import { ClayBadge } from "@/components/ui/ClayBadge";
 import { ClayButton } from "@/components/ui/ClayButton";
+import { showError } from "@/components/ui/ErrorToast";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { ClayInput } from "@/components/ui/ClayInput";
 import { ClayModal } from "@/components/ui/ClayModal";
@@ -16,7 +17,8 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { writeAudit } from "@/lib/audit";
 import { useAsyncData } from "@/lib/hooks/useAsyncData";
 import { KATEGORI_LABELS } from "@/lib/permissions";
-import { repository } from "@/lib/repositories";
+import { uploadBorang } from "@/lib/actions";
+import { IS_MOCK_PROVIDER, repository } from "@/lib/repositories";
 import { KATEGORI_KOKU, type MuatTurun } from "@/lib/types";
 import { formatTarikh, todayIso } from "@/lib/utils/format";
 
@@ -26,8 +28,9 @@ const KATEGORI_OPTIONS = [
   ...KATEGORI_KOKU.map((k) => ({ value: k, label: KATEGORI_LABELS[k] })),
 ];
 
-/** Only https links are accepted, so a link can never run script. */
-function isHttpsUrl(value: string): boolean {
+/** Only https links (or files uploaded through the app) are accepted, so a link can never run script. */
+function isAllowedUrl(value: string): boolean {
+  if (value.startsWith("/api/fail/")) return true;
   try {
     return new URL(value).protocol === "https:";
   } catch {
@@ -35,11 +38,14 @@ function isHttpsUrl(value: string): boolean {
   }
 }
 
+const PDF_MAX = 4 * 1024 * 1024;
+
 function BorangForm({ item, onClose, onSaved }: { item?: MuatTurun; onClose: () => void; onSaved: () => void }) {
   const { user } = useAuth();
   const [nama, setNama] = useState(item?.nama_borang ?? "");
   const [kategori, setKategori] = useState<Kategori>(item?.kategori ?? "UMUM");
   const [url, setUrl] = useState(item && item.drive_url !== "#" ? item.drive_url : "");
+  const [file, setFile] = useState<File | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
 
@@ -47,14 +53,28 @@ function BorangForm({ item, onClose, onSaved }: { item?: MuatTurun; onClose: () 
     event.preventDefault();
     const e: Record<string, string> = {};
     if (!nama.trim()) e.nama = "Nama borang wajib diisi.";
-    if (url.trim() && !isHttpsUrl(url.trim())) e.url = "Pautan mesti bermula dengan https://";
+    if (!file && url.trim() && !isAllowedUrl(url.trim())) e.url = "Pautan mesti bermula dengan https://";
+    if (file && (file.type !== "application/pdf" || file.size > PDF_MAX)) e.file = "Pilih fail PDF tidak melebihi 4 MB.";
     setErrors(e);
     if (Object.keys(e).length > 0 || !user) return;
     setSaving(true);
-    const fields = { nama_borang: nama.trim(), kategori, drive_url: url.trim() || "#" };
-    if (item) await repository.update("Muat_Turun", item.id, fields);
-    else await repository.create("Muat_Turun", { ...fields, drive_file_id: "", tarikh_muat_naik: todayIso() });
-    await writeAudit(user, item ? "KEMASKINI_BORANG" : "TAMBAH_BORANG", "MUAT_TURUN", fields.nama_borang);
+    try {
+      // A chosen PDF goes to the Drive forms folder; the app serves it privately via /api/fail.
+      const uploaded = file ? await uploadBorang(file) : null;
+      const fields = {
+        nama_borang: nama.trim(),
+        kategori,
+        drive_url: uploaded ? `${uploaded.url}?download=1` : url.trim() || "#",
+        ...(uploaded ? { drive_file_id: uploaded.id, tarikh_muat_naik: todayIso() } : {}),
+      };
+      if (item) await repository.update("Muat_Turun", item.id, fields);
+      else await repository.create("Muat_Turun", { drive_file_id: "", tarikh_muat_naik: todayIso(), ...fields });
+      await writeAudit(user, item ? "KEMASKINI_BORANG" : "TAMBAH_BORANG", "MUAT_TURUN", fields.nama_borang);
+    } catch (e) {
+      showError(e);
+      setSaving(false);
+      return;
+    }
     onSaved();
   }
 
@@ -77,16 +97,32 @@ function BorangForm({ item, onClose, onSaved }: { item?: MuatTurun; onClose: () 
       <form id="borang-form" onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
         <ClayInput label="Nama borang" value={nama} onChange={(e) => setNama(e.target.value)} error={errors.nama} />
         <ClaySelect label="Kategori" value={kategori} options={KATEGORI_OPTIONS} onChange={(e) => setKategori(e.target.value as Kategori)} />
-        <ClayInput
-          label="Pautan Google Drive (opsyenal)"
-          type="url"
-          inputMode="url"
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          placeholder="https://drive.google.com/…"
-          hint="Muat naik fail terus ke Drive akan ditambah dalam Fasa 6."
-          error={errors.url}
-        />
+        {!IS_MOCK_PROVIDER && (
+          <div className="flex flex-col gap-1.5">
+            <label className="clay-btn clay-btn-secondary cursor-pointer focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-primary">
+              <Upload aria-hidden className="size-5" />
+              {file ? file.name : item?.drive_file_id ? "Ganti fail PDF" : "Pilih fail PDF (≤ 4 MB)"}
+              <input type="file" accept="application/pdf" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            </label>
+            {errors.file && (
+              <p role="alert" className="text-sm font-medium text-danger">
+                {errors.file}
+              </p>
+            )}
+          </div>
+        )}
+        {!file && (
+          <ClayInput
+            label={IS_MOCK_PROVIDER ? "Pautan Google Drive (opsyenal)" : "Atau pautan https (opsyenal)"}
+            type="url"
+            inputMode="url"
+            value={url}
+            onChange={(e) => setUrl(e.target.value)}
+            placeholder="https://drive.google.com/…"
+            hint={IS_MOCK_PROVIDER ? "Muat naik fail PDF tersedia apabila disambung ke Google Sheets." : undefined}
+            error={errors.url}
+          />
+        )}
       </form>
     </ClayModal>
   );
@@ -106,8 +142,14 @@ export default function UrusBorangPage() {
   async function confirmDelete() {
     if (!deleting || !user) return;
     setBusy(true);
-    await repository.remove("Muat_Turun", deleting.id);
-    await writeAudit(user, "PADAM_BORANG", "MUAT_TURUN", deleting.nama_borang);
+    try {
+      await repository.remove("Muat_Turun", deleting.id);
+      await writeAudit(user, "PADAM_BORANG", "MUAT_TURUN", deleting.nama_borang);
+    } catch (e) {
+      showError(e);
+      setBusy(false);
+      return;
+    }
     setBusy(false);
     setDeleting(null);
     reload();

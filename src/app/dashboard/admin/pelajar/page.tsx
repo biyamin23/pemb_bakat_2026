@@ -7,6 +7,7 @@ import { ImportPelajarModal } from "@/components/admin/ImportPelajarModal";
 import { useAuth } from "@/components/auth/AuthContext";
 import { ClayBadge } from "@/components/ui/ClayBadge";
 import { ClayButton } from "@/components/ui/ClayButton";
+import { showError } from "@/components/ui/ErrorToast";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { ClayCheckbox } from "@/components/ui/ClayCheckbox";
 import { ClayInput } from "@/components/ui/ClayInput";
@@ -52,21 +53,27 @@ function PelajarForm({
     if (Object.keys(e).length > 0 || !user) return;
 
     setSaving(true);
-    const fields: Pelajar = {
-      no_maktab: pelajar?.no_maktab ?? id,
-      nama: nama.trim(),
-      rumah_sukan: rumah.trim(),
-      ...(tingkatan ? { tingkatan: Number(tingkatan) } : {}),
-      ...(kelas.trim() ? { kelas: kelas.trim() } : {}),
-      aktif,
-    };
-    if (pelajar) {
-      // Clear optional fields that were emptied.
-      await repository.update("Pelajar", pelajar.no_maktab, { ...fields, tingkatan: fields.tingkatan, kelas: fields.kelas });
-    } else {
-      await repository.create("Pelajar", fields);
+    try {
+      const fields: Pelajar = {
+        no_maktab: pelajar?.no_maktab ?? id,
+        nama: nama.trim(),
+        rumah_sukan: rumah.trim(),
+        ...(tingkatan ? { tingkatan: Number(tingkatan) } : {}),
+        ...(kelas.trim() ? { kelas: kelas.trim() } : {}),
+        aktif,
+      };
+      if (pelajar) {
+        // Clear optional fields that were emptied.
+        await repository.update("Pelajar", pelajar.no_maktab, { ...fields, tingkatan: fields.tingkatan, kelas: fields.kelas });
+      } else {
+        await repository.create("Pelajar", fields);
+      }
+      await writeAudit(user, pelajar ? "KEMASKINI_PELAJAR" : "TAMBAH_PELAJAR", "PELAJAR", `${fields.nama} (${fields.no_maktab})`);
+    } catch (e) {
+      showError(e);
+      setSaving(false);
+      return;
     }
-    await writeAudit(user, pelajar ? "KEMASKINI_PELAJAR" : "TAMBAH_PELAJAR", "PELAJAR", `${fields.nama} (${fields.no_maktab})`);
     onSaved();
   }
 

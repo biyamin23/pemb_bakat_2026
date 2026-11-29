@@ -6,6 +6,7 @@ import { AdminFrame } from "@/components/admin/AdminFrame";
 import { useActor } from "@/components/auth/AuthContext";
 import { ClayBadge } from "@/components/ui/ClayBadge";
 import { ClayButton } from "@/components/ui/ClayButton";
+import { showError } from "@/components/ui/ErrorToast";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { ClayInput } from "@/components/ui/ClayInput";
 import { ClayModal } from "@/components/ui/ClayModal";
@@ -17,7 +18,8 @@ import { isPenasihat, roleKategori } from "@/lib/permissions";
 import { repository } from "@/lib/repositories";
 import type { AhliUnit, Pelajar, UnitKoku } from "@/lib/types";
 import { cn } from "@/lib/utils/cn";
-import { registerAhli, removeAhli, updateJawatanAhli, type Actor } from "@/lib/workflow";
+import { registerAhli, removeAhli, updateJawatanAhli } from "@/lib/actions";
+import type { Actor } from "@/lib/workflow";
 
 interface UnitData {
   members: (AhliUnit & { pelajar: Pelajar | undefined })[];
@@ -145,7 +147,13 @@ function UnitMembers({ actor, unit }: { actor: Actor; unit: UnitKoku }) {
   async function saveJawatan() {
     if (!editing) return;
     setBusy(true);
-    await updateJawatanAhli(actor, unit, editing, jawatan);
+    try {
+      await updateJawatanAhli(actor, unit, editing, jawatan);
+    } catch (e) {
+      showError(e);
+      setBusy(false);
+      return;
+    }
     setBusy(false);
     setEditing(null);
     reload();
@@ -154,7 +162,13 @@ function UnitMembers({ actor, unit }: { actor: Actor; unit: UnitKoku }) {
   async function confirmRemove() {
     if (!removing) return;
     setBusy(true);
-    await removeAhli(actor, unit, removing);
+    try {
+      await removeAhli(actor, unit, removing);
+    } catch (e) {
+      showError(e);
+      setBusy(false);
+      return;
+    }
     setBusy(false);
     setRemoving(null);
     reload();

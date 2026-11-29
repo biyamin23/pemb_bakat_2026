@@ -7,6 +7,7 @@ import { UserFormModal } from "@/components/admin/UserFormModal";
 import { assignmentLabel, useAuth } from "@/components/auth/AuthContext";
 import { ClayBadge } from "@/components/ui/ClayBadge";
 import { ClayButton } from "@/components/ui/ClayButton";
+import { showError } from "@/components/ui/ErrorToast";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { ClayInput } from "@/components/ui/ClayInput";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -61,16 +62,22 @@ export default function PenggunaPage() {
   async function confirmPending() {
     if (!pending || !actor) return;
     setBusy(true);
-    const { user } = pending;
-    if (pending.kind === "toggle") {
-      await repository.update("Users", user.user_id, { aktif: !user.aktif });
-      await writeAudit(actor, user.aktif ? "NYAHAKTIF_PENGGUNA" : "AKTIF_PENGGUNA", "PENGGUNA", `${user.nama} (${user.no_gaji})`);
-    } else if (pending.linked === 0) {
-      for (const a of data?.assignments.filter((a) => a.user_id === user.user_id) ?? []) {
-        await repository.remove("User_Roles", a.assignment_id);
+    try {
+      const { user } = pending;
+      if (pending.kind === "toggle") {
+        await repository.update("Users", user.user_id, { aktif: !user.aktif });
+        await writeAudit(actor, user.aktif ? "NYAHAKTIF_PENGGUNA" : "AKTIF_PENGGUNA", "PENGGUNA", `${user.nama} (${user.no_gaji})`);
+      } else if (pending.linked === 0) {
+        for (const a of data?.assignments.filter((a) => a.user_id === user.user_id) ?? []) {
+          await repository.remove("User_Roles", a.assignment_id);
+        }
+        await repository.remove("Users", user.user_id);
+        await writeAudit(actor, "PADAM_PENGGUNA", "PENGGUNA", `${user.nama} (${user.no_gaji})`);
       }
-      await repository.remove("Users", user.user_id);
-      await writeAudit(actor, "PADAM_PENGGUNA", "PENGGUNA", `${user.nama} (${user.no_gaji})`);
+    } catch (e) {
+      showError(e);
+      setBusy(false);
+      return;
     }
     setBusy(false);
     setPending(null);

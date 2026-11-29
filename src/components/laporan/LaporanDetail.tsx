@@ -15,7 +15,8 @@ import { useAsyncData } from "@/lib/hooks/useAsyncData";
 import { KATEGORI_LABELS } from "@/lib/permissions";
 import { repository } from "@/lib/repositories";
 import { formatMasa, formatTarikh } from "@/lib/utils/format";
-import { canEditLaporan, canViewLaporan, reviewActions, reviewLaporan } from "@/lib/workflow";
+import { reviewLaporan } from "@/lib/actions";
+import { canEditLaporan, canViewLaporan, reviewActions } from "@/lib/workflow";
 
 type Action = "DISEMAK" | "DISAHKAN" | "PERLU_PEMBETULAN";
 const ACTION_LABEL: Record<Action, string> = {

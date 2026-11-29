@@ -14,7 +14,8 @@ import { KATEGORI_LABELS } from "@/lib/permissions";
 import { repository } from "@/lib/repositories";
 import type { LaporanPertemuan, UnitKoku } from "@/lib/types";
 import { todayIso } from "@/lib/utils/format";
-import { canEditLaporan, findRancangan, nextBilPertemuan, saveLaporan, validateLaporan, type Actor, type LaporanInput } from "@/lib/workflow";
+import { saveLaporan } from "@/lib/actions";
+import { canEditLaporan, findRancangan, nextBilPertemuan, validateLaporan, type Actor, type LaporanInput } from "@/lib/workflow";
 import { AttendanceChecklist } from "./AttendanceChecklist";
 import { PhotoUploader } from "./PhotoUploader";
 

@@ -31,9 +31,9 @@ export default function NotifikasiPage() {
   useEffect(() => {
     const unread = data?.filter((n) => !n.dibaca) ?? [];
     if (unread.length === 0) return;
-    Promise.all(unread.map((n) => repository.update("Notifikasi", n.notif_id, { dibaca: true }))).then(() =>
-      window.dispatchEvent(new Event(NOTIFIKASI_CHANGED)),
-    );
+    Promise.all(unread.map((n) => repository.update("Notifikasi", n.notif_id, { dibaca: true })))
+      .then(() => window.dispatchEvent(new Event(NOTIFIKASI_CHANGED)))
+      .catch(() => undefined); // still unread next time; nothing for the user to do
   }, [data]);
 
   const unreadCount = data?.filter((n) => !n.dibaca).length ?? 0;

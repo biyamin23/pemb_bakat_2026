@@ -5,6 +5,7 @@ import { UserPlus, X } from "lucide-react";
 import { ADMIN_SECTIONS, AdminFrame } from "@/components/admin/AdminFrame";
 import { useAuth } from "@/components/auth/AuthContext";
 import { ClayButton } from "@/components/ui/ClayButton";
+import { showError } from "@/components/ui/ErrorToast";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { ClayModal } from "@/components/ui/ClayModal";
 import { ClaySelect } from "@/components/ui/ClaySelect";
@@ -61,13 +62,19 @@ function AssignForm({
     if (Object.keys(e).length > 0 || !actor || !target || !guru) return;
 
     setSaving(true);
-    await repository.create("User_Roles", {
-      user_id: guru.user_id,
-      role: `PENASIHAT_${target.kategori}` as Role,
-      kategori_koku: target.kategori,
-      unit_id: target.unit_id,
-    });
-    await writeAudit(actor, "TETAP_PENASIHAT", "PENASIHAT", `${guru.nama} → ${target.nama_unit} (${target.kategori})`);
+    try {
+      await repository.create("User_Roles", {
+        user_id: guru.user_id,
+        role: `PENASIHAT_${target.kategori}` as Role,
+        kategori_koku: target.kategori,
+        unit_id: target.unit_id,
+      });
+      await writeAudit(actor, "TETAP_PENASIHAT", "PENASIHAT", `${guru.nama} → ${target.nama_unit} (${target.kategori})`);
+    } catch (e) {
+      showError(e);
+      setSaving(false);
+      return;
+    }
     onSaved();
   }
 
@@ -123,8 +130,14 @@ export default function PenasihatPage() {
   async function confirmRemove() {
     if (!removing || !actor) return;
     setBusy(true);
-    await repository.remove("User_Roles", removing.role.assignment_id);
-    await writeAudit(actor, "BUANG_PENASIHAT", "PENASIHAT", `${removing.guru} ✕ ${removing.unit}`);
+    try {
+      await repository.remove("User_Roles", removing.role.assignment_id);
+      await writeAudit(actor, "BUANG_PENASIHAT", "PENASIHAT", `${removing.guru} ✕ ${removing.unit}`);
+    } catch (e) {
+      showError(e);
+      setBusy(false);
+      return;
+    }
     setBusy(false);
     setRemoving(null);
     reload();

@@ -3,16 +3,19 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { writeAudit } from "@/lib/audit";
 import { ROLE_LABELS } from "@/lib/permissions";
-import { repository } from "@/lib/repositories";
+import { IS_MOCK_PROVIDER, repository } from "@/lib/repositories";
+import { apiFetch, clearReadCache, setActiveAssignment } from "@/lib/repositories/httpRepository";
 import type { Role, User, UserRole } from "@/lib/types";
 import { normalizeNoGaji } from "@/lib/utils/normalize";
 import type { Actor } from "@/lib/workflow";
 
 /**
- * Client-side session for Phases 1–5 (mock data).
- * The session lives in sessionStorage, so it survives a refresh but ends when the tab closes.
- * Phase 6 replaces this storage with an HTTP-only cookie and server-side rate limiting;
- * the context API stays the same.
+ * Signed-in session.
+ * - mock mode: checks No Gaji against mock data in the browser.
+ * - sheets mode: /api/auth/login sets an HTTP-only session cookie (rate limited, audited on
+ *   the server); /api/auth/me restores it on reload; /api/auth/logout ends it.
+ * The active role/unit is remembered per tab in sessionStorage and sent with every API call;
+ * the server checks it belongs to the signed-in user.
  */
 
 const SESSION_KEY = "pb-mrsm-session-v1";
@@ -44,6 +47,12 @@ interface AuthContextValue extends AuthState {
   switchAssignment: (assignmentId: string) => void;
 }
 
+interface Payload {
+  user: User;
+  assignments: UserRole[];
+  unitNames: Record<string, string>;
+}
+
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 const ANONYMOUS: AuthState = { status: "anonymous", user: null, assignments: [], active: null, unitNames: {} };
@@ -66,44 +75,100 @@ function writeSession(session: StoredSession | null): void {
   }
 }
 
+/** Builds the signed-in state and makes the chosen assignment the one API calls act as. */
+function toState(payload: Payload, preferredAssignmentId?: string): AuthState {
+  const active = payload.assignments.find((a) => a.assignment_id === preferredAssignmentId) ?? payload.assignments[0];
+  setActiveAssignment(active.assignment_id);
+  writeSession({ user_id: payload.user.user_id, assignment_id: active.assignment_id });
+  return { status: "authenticated", ...payload, active };
+}
+
+// ── Mock backend (browser data) ─────────────────────────────────────────────
+
 function audit(user: User | null, noGaji: string, aksi: string, butiran: string): Promise<void> {
   return writeAudit({ user_id: user?.user_id ?? null, no_gaji: noGaji }, aksi, "AUTH", butiran);
 }
 
-/** Loads a user's roles and unit names. Returns null if the user cannot sign in. */
-async function loadAuthState(user: User, preferredAssignmentId?: string): Promise<AuthState | null> {
+async function mockPayload(user: User): Promise<Payload | null> {
   const [assignments, units] = await Promise.all([
     repository.list("User_Roles", (r) => r.user_id === user.user_id),
     repository.list("Unit_Koku"),
   ]);
   if (assignments.length === 0) return null;
-  const active = assignments.find((a) => a.assignment_id === preferredAssignmentId) ?? assignments[0];
-  return {
-    status: "authenticated",
-    user,
-    assignments,
-    active,
-    unitNames: Object.fromEntries(units.map((u) => [u.unit_id, u.nama_unit])),
-  };
+  return { user, assignments, unitNames: Object.fromEntries(units.map((u) => [u.unit_id, u.nama_unit])) };
 }
+
+const mockBackend = {
+  async restore(session: StoredSession | null): Promise<Payload | null> {
+    if (!session) return null;
+    const user = await repository.get("Users", session.user_id);
+    return user?.aktif ? mockPayload(user) : null;
+  },
+  async login(input: string): Promise<Payload | string> {
+    const noGaji = normalizeNoGaji(input);
+    if (!noGaji) return "Sila masukkan No Gaji.";
+    const [user] = await repository.list("Users", (u) => normalizeNoGaji(u.no_gaji) === noGaji);
+    if (!user) {
+      await audit(null, noGaji, "LOGIN_GAGAL", "No Gaji tidak dijumpai");
+      return "No Gaji tidak dijumpai. Sila semak dan cuba lagi.";
+    }
+    if (!user.aktif) {
+      await audit(user, noGaji, "LOGIN_GAGAL", "Akaun tidak aktif");
+      return "Akaun ini tidak aktif. Sila hubungi pentadbir sistem.";
+    }
+    const payload = await mockPayload(user);
+    if (!payload) {
+      await audit(user, noGaji, "LOGIN_GAGAL", "Tiada peranan ditetapkan");
+      return "Akaun ini belum diberi peranan. Sila hubungi pentadbir sistem.";
+    }
+    await audit(user, noGaji, "LOGIN", `Log masuk berjaya (${payload.assignments.length} peranan)`);
+    return payload;
+  },
+  async logout(user: User | null): Promise<void> {
+    if (user) await audit(user, user.no_gaji, "LOGOUT", "Log keluar");
+  },
+};
+
+// ── Server backend (Google Sheets, HTTP-only cookie) ────────────────────────
+
+const serverBackend = {
+  async restore(): Promise<Payload | null> {
+    try {
+      return await apiFetch<Payload>("/api/auth/me");
+    } catch {
+      return null;
+    }
+  },
+  async login(noGaji: string): Promise<Payload | string> {
+    try {
+      return await apiFetch<Payload>("/api/auth/login", { method: "POST", body: JSON.stringify({ noGaji }) });
+    } catch (e) {
+      return (e as Error).message;
+    }
+  },
+  async logout(): Promise<void> {
+    await apiFetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
+  },
+};
+
+const backend = IS_MOCK_PROVIDER ? mockBackend : serverBackend;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ ...ANONYMOUS, status: "loading" });
 
-  // Restore the session saved in this tab.
+  // Restore this tab's session (mock: sessionStorage; sheets: the session cookie).
   useEffect(() => {
     let cancelled = false;
     const session = readSession();
-    const restore = async (): Promise<AuthState> => {
-      if (!session) return ANONYMOUS;
-      const user = await repository.get("Users", session.user_id);
-      if (!user?.aktif) return ANONYMOUS;
-      return (await loadAuthState(user, session.assignment_id)) ?? ANONYMOUS;
-    };
-    restore().then((next) => {
+    backend.restore(session).then((payload) => {
       if (cancelled) return;
-      if (next.status === "anonymous") writeSession(null);
-      setState(next);
+      if (payload && payload.assignments.length > 0) {
+        setState(toState(payload, session?.assignment_id));
+      } else {
+        writeSession(null);
+        setActiveAssignment(null);
+        setState(ANONYMOUS);
+      }
     });
     return () => {
       cancelled = true;
@@ -111,34 +176,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback(async (input: string): Promise<LoginResult> => {
-    const noGaji = normalizeNoGaji(input);
-    if (!noGaji) return { ok: false, error: "Sila masukkan No Gaji." };
-
-    const [user] = await repository.list("Users", (u) => normalizeNoGaji(u.no_gaji) === noGaji);
-    if (!user) {
-      await audit(null, noGaji, "LOGIN_GAGAL", "No Gaji tidak dijumpai");
-      return { ok: false, error: "No Gaji tidak dijumpai. Sila semak dan cuba lagi." };
-    }
-    if (!user.aktif) {
-      await audit(user, noGaji, "LOGIN_GAGAL", "Akaun tidak aktif");
-      return { ok: false, error: "Akaun ini tidak aktif. Sila hubungi pentadbir sistem." };
-    }
-
-    const next = await loadAuthState(user);
-    if (!next) {
-      await audit(user, noGaji, "LOGIN_GAGAL", "Tiada peranan ditetapkan");
-      return { ok: false, error: "Akaun ini belum diberi peranan. Sila hubungi pentadbir sistem." };
-    }
-
-    await audit(user, noGaji, "LOGIN", `Log masuk berjaya (${next.assignments.length} peranan)`);
-    writeSession({ user_id: user.user_id, assignment_id: next.active!.assignment_id });
-    setState(next);
+    const result = await backend.login(input);
+    if (typeof result === "string") return { ok: false, error: result };
+    clearReadCache();
+    setState(toState(result));
     return { ok: true };
   }, []);
 
   const logout = useCallback(async () => {
-    if (state.user) await audit(state.user, state.user.no_gaji, "LOGOUT", "Log keluar");
+    await backend.logout(state.user);
     writeSession(null);
+    setActiveAssignment(null);
+    clearReadCache();
     setState(ANONYMOUS);
   }, [state.user]);
 
@@ -146,6 +195,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState((prev) => {
       const active = prev.assignments.find((a) => a.assignment_id === assignmentId);
       if (!active || !prev.user) return prev;
+      // What the server lets a user read depends on the active role.
+      setActiveAssignment(active.assignment_id);
+      clearReadCache();
       writeSession({ user_id: prev.user.user_id, assignment_id: active.assignment_id });
       return { ...prev, active };
     });

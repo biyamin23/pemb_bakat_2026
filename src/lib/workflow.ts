@@ -50,15 +50,17 @@ const penasihatOf = (unitId: string) => usersWhere((r) => isPenasihat(r.role) &&
 /** Sends one in-app notification to each recipient except the sender. */
 async function notify(recipients: string[], fromUserId: string, mesej: string): Promise<void> {
   const tarikh = new Date().toISOString();
-  for (const to of new Set(recipients)) {
-    if (to === fromUserId) continue;
-    await repository.create("Notifikasi", { kepada_user_id: to, dari_user_id: fromUserId, mesej, dibaca: false, tarikh });
-  }
+  const rows = [...new Set(recipients)]
+    .filter((to) => to !== fromUserId)
+    .map((to) => ({ kepada_user_id: to, dari_user_id: fromUserId, mesej, dibaca: false, tarikh }));
+  // One write for all recipients (Google Sheets allows ~60 requests a minute).
+  if (rows.length > 0) await repository.createMany("Notifikasi", rows);
 }
 
 /** A Ketua Penyelaras reminder to one Penyelaras. One per pair per day, to avoid spam. */
 export async function sendReminder(actor: Actor, penyelaras: User, kategori: KategoriKoku, count: number): Promise<void> {
   if (actor.role !== "KETUA_PENYELARAS") fail("Hanya Ketua Penyelaras boleh menghantar peringatan.");
+  if (count < 1) fail("Tiada laporan menunggu semakan untuk kategori ini.");
   if (await reminderSentToday(actor.user.user_id, penyelaras.user_id)) fail("Peringatan sudah dihantar hari ini.");
   await notify(
     [penyelaras.user_id],
@@ -104,23 +106,29 @@ export async function registerAhli(
     repository.list("Ahli_Unit"),
   ]);
   const sameKategori = new Map(units.map((u) => [u.unit_id, u.nama_unit]));
+  const pelajar = new Set((await repository.list("Pelajar", (p) => p.aktif)).map((p) => p.no_maktab));
   const skipped: { no_maktab: string; unit: string }[] = [];
-  let added = 0;
+  const rows = [];
   for (const noMaktab of new Set(noMaktabList)) {
+    if (!pelajar.has(noMaktab)) {
+      skipped.push({ no_maktab: noMaktab, unit: "(bukan pelajar aktif)" });
+      continue;
+    }
     const existing = ahli.find((a) => a.no_maktab === noMaktab && sameKategori.has(a.unit_id));
     if (existing) {
       skipped.push({ no_maktab: noMaktab, unit: sameKategori.get(existing.unit_id)! });
       continue;
     }
-    await repository.create("Ahli_Unit", {
+    rows.push({
       unit_id: unit.unit_id,
       no_maktab: noMaktab,
       jawatan_pelajar: "Ahli",
       tarikh_daftar: todayIso(),
       didaftar_oleh: actor.user.user_id,
     });
-    added++;
   }
+  if (rows.length > 0) await repository.createMany("Ahli_Unit", rows);
+  const added = rows.length;
   if (added > 0) await writeAudit(actor.user, "DAFTAR_AHLI", "AHLI", `${added} pelajar → ${unit.nama_unit}`);
   return { added, skipped };
 }

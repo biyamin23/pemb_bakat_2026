@@ -2,6 +2,7 @@
 
 import { useState, type ChangeEvent } from "react";
 import { ImagePlus, Loader2, X } from "lucide-react";
+import { storePhoto } from "@/lib/actions";
 import { compressPhoto } from "@/lib/utils/imageCompression";
 import { MAX_PHOTOS } from "@/lib/workflow";
 
@@ -13,7 +14,8 @@ interface PhotoUploaderProps {
 
 /**
  * Pick several photos from the gallery or camera. Each is compressed to ≤ 400 KB in the
- * browser and shown as a thumbnail. Mock mode keeps them as data URLs (max 4 per report).
+ * browser and shown as a thumbnail. Mock mode keeps data URLs; Sheets mode uploads each to
+ * the private Drive images folder (max 4 per report).
  */
 export function PhotoUploader({ photos, onChange, error }: PhotoUploaderProps) {
   const [busy, setBusy] = useState(0);
@@ -30,7 +32,7 @@ export function PhotoUploader({ photos, onChange, error }: PhotoUploaderProps) {
     const added: string[] = [];
     for (const file of take) {
       try {
-        added.push((await compressPhoto(file)).dataUrl);
+        added.push(await storePhoto(await compressPhoto(file)));
       } catch (e) {
         setProblem((e as Error).message);
       }

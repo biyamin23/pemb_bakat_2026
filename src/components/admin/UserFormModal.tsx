@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthContext";
 import { ClayButton } from "@/components/ui/ClayButton";
+import { showError } from "@/components/ui/ErrorToast";
 import { ClayCheckbox } from "@/components/ui/ClayCheckbox";
 import { ClayInput } from "@/components/ui/ClayInput";
 import { ClayModal } from "@/components/ui/ClayModal";
@@ -89,45 +90,51 @@ export function UserFormModal({ open, onClose, onSaved, user, assignments, users
     setErrors(e);
     if (Object.keys(e).length > 0 || !actor) return;
     setSaving(true);
+    try {
 
-    const fields = {
-      nama: nama.trim(),
-      no_gaji: normalizeNoGaji(noGaji),
-      email: email.trim(),
-      jawatan: jawatan.trim(),
-      aktif,
-    };
-    const saved = user ? await repository.update("Users", user.user_id, fields) : await repository.create("Users", fields);
+      const fields = {
+        nama: nama.trim(),
+        no_gaji: normalizeNoGaji(noGaji),
+        email: email.trim(),
+        jawatan: jawatan.trim(),
+        aktif,
+      };
+      const saved = user ? await repository.update("Users", user.user_id, fields) : await repository.create("Users", fields);
 
-    // Sync roles: remove dropped assignments, add new ones, keep the rest untouched.
-    const desired = new Map(
-      rows.map((r) => {
-        const role = r.role as Role;
-        const unitId = isPenasihat(role) ? r.unit_id : null;
-        return [assignmentKey(role, unitId), { role, unitId }];
-      }),
-    );
-    const current = new Map(own.map((a) => [assignmentKey(a.role, a.unit_id), a]));
-    for (const [key, a] of current) if (!desired.has(key)) await repository.remove("User_Roles", a.assignment_id);
-    for (const [key, d] of desired) {
-      if (current.has(key)) continue;
-      await repository.create("User_Roles", {
-        user_id: saved.user_id,
-        role: d.role,
-        kategori_koku: roleKategori(d.role),
-        unit_id: d.unitId,
-      });
+      // Sync roles: remove dropped assignments, add new ones, keep the rest untouched.
+      const desired = new Map(
+        rows.map((r) => {
+          const role = r.role as Role;
+          const unitId = isPenasihat(role) ? r.unit_id : null;
+          return [assignmentKey(role, unitId), { role, unitId }];
+        }),
+      );
+      const current = new Map(own.map((a) => [assignmentKey(a.role, a.unit_id), a]));
+      for (const [key, a] of current) if (!desired.has(key)) await repository.remove("User_Roles", a.assignment_id);
+      for (const [key, d] of desired) {
+        if (current.has(key)) continue;
+        await repository.create("User_Roles", {
+          user_id: saved.user_id,
+          role: d.role,
+          kategori_koku: roleKategori(d.role),
+          unit_id: d.unitId,
+        });
+      }
+
+      const roleText = [...desired.values()]
+        .map((d) => ROLE_LABELS[d.role] + (d.unitId ? ` (${units.find((u) => u.unit_id === d.unitId)?.nama_unit})` : ""))
+        .join(", ");
+      await writeAudit(
+        actor,
+        user ? "KEMASKINI_PENGGUNA" : "TAMBAH_PENGGUNA",
+        "PENGGUNA",
+        `${saved.nama} (${saved.no_gaji}) — peranan: ${roleText}`,
+      );
+    } catch (e) {
+      showError(e);
+      setSaving(false);
+      return;
     }
-
-    const roleText = [...desired.values()]
-      .map((d) => ROLE_LABELS[d.role] + (d.unitId ? ` (${units.find((u) => u.unit_id === d.unitId)?.nama_unit})` : ""))
-      .join(", ");
-    await writeAudit(
-      actor,
-      user ? "KEMASKINI_PENGGUNA" : "TAMBAH_PENGGUNA",
-      "PENGGUNA",
-      `${saved.nama} (${saved.no_gaji}) — peranan: ${roleText}`,
-    );
     setSaving(false);
     onSaved();
   }

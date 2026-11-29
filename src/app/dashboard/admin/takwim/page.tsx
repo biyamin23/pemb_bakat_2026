@@ -7,6 +7,7 @@ import { RowActions } from "@/components/admin/RowActions";
 import { useAuth } from "@/components/auth/AuthContext";
 import { ClayBadge } from "@/components/ui/ClayBadge";
 import { ClayButton } from "@/components/ui/ClayButton";
+import { showError } from "@/components/ui/ErrorToast";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { ClayInput } from "@/components/ui/ClayInput";
 import { ClayModal } from "@/components/ui/ClayModal";
@@ -44,10 +45,16 @@ function TakwimForm({ item, onClose, onSaved }: { item?: TakwimKoku; onClose: ()
     setErrors(e);
     if (Object.keys(e).length > 0 || !user) return;
     setSaving(true);
-    const fields = { tarikh, perkara: perkara.trim(), kategori, catatan: catatan.trim() };
-    if (item) await repository.update("Takwim_Koku", item.id, fields);
-    else await repository.create("Takwim_Koku", fields);
-    await writeAudit(user, item ? "KEMASKINI_TAKWIM" : "TAMBAH_TAKWIM", "TAKWIM", `${fields.tarikh} — ${fields.perkara}`);
+    try {
+      const fields = { tarikh, perkara: perkara.trim(), kategori, catatan: catatan.trim() };
+      if (item) await repository.update("Takwim_Koku", item.id, fields);
+      else await repository.create("Takwim_Koku", fields);
+      await writeAudit(user, item ? "KEMASKINI_TAKWIM" : "TAMBAH_TAKWIM", "TAKWIM", `${fields.tarikh} — ${fields.perkara}`);
+    } catch (e) {
+      showError(e);
+      setSaving(false);
+      return;
+    }
     onSaved();
   }
 
@@ -91,8 +98,14 @@ export default function UrusTakwimPage() {
   async function confirmDelete() {
     if (!deleting || !user) return;
     setBusy(true);
-    await repository.remove("Takwim_Koku", deleting.id);
-    await writeAudit(user, "PADAM_TAKWIM", "TAKWIM", `${deleting.tarikh} — ${deleting.perkara}`);
+    try {
+      await repository.remove("Takwim_Koku", deleting.id);
+      await writeAudit(user, "PADAM_TAKWIM", "TAKWIM", `${deleting.tarikh} — ${deleting.perkara}`);
+    } catch (e) {
+      showError(e);
+      setBusy(false);
+      return;
+    }
     setBusy(false);
     setDeleting(null);
     reload();

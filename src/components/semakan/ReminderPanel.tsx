@@ -9,7 +9,8 @@ import { useAsyncData } from "@/lib/hooks/useAsyncData";
 import { isPenyelaras, KATEGORI_LABELS, roleKategori } from "@/lib/permissions";
 import { repository } from "@/lib/repositories";
 import type { KategoriKoku, User } from "@/lib/types";
-import { reminderSentToday, sendReminder } from "@/lib/workflow";
+import { sendReminder } from "@/lib/actions";
+import { reminderSentToday } from "@/lib/workflow";
 
 interface Pending {
   penyelaras: User;

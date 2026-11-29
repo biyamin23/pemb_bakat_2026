@@ -16,7 +16,8 @@ import { isPenasihat, isPengesah, KATEGORI_LABELS, roleKategori } from "@/lib/pe
 import { repository } from "@/lib/repositories";
 import type { RancanganTahunan, UnitKoku } from "@/lib/types";
 import { formatTarikh } from "@/lib/utils/format";
-import { canDecideRancangan, decideRancangan, findRancangan, saveRancangan, type Actor } from "@/lib/workflow";
+import { decideRancangan, saveRancangan } from "@/lib/actions";
+import { canDecideRancangan, findRancangan, type Actor } from "@/lib/workflow";
 
 const TAHUN = new Date().getFullYear();
 

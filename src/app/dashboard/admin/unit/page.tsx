@@ -6,6 +6,7 @@ import { ADMIN_SECTIONS, AdminFrame } from "@/components/admin/AdminFrame";
 import { useAuth } from "@/components/auth/AuthContext";
 import { ClayBadge } from "@/components/ui/ClayBadge";
 import { ClayButton } from "@/components/ui/ClayButton";
+import { showError } from "@/components/ui/ErrorToast";
 import { ClayCard } from "@/components/ui/ClayCard";
 import { ClayInput } from "@/components/ui/ClayInput";
 import { ClayModal } from "@/components/ui/ClayModal";
@@ -40,9 +41,15 @@ function UnitForm({ unit, units, onClose, onSaved }: { unit?: UnitKoku; units: U
     if (Object.keys(e).length > 0 || !user || !kategori) return;
 
     setSaving(true);
-    const fields = { nama_unit: nama.trim(), kategori, status };
-    const saved = unit ? await repository.update("Unit_Koku", unit.unit_id, fields) : await repository.create("Unit_Koku", fields);
-    await writeAudit(user, unit ? "KEMASKINI_UNIT" : "TAMBAH_UNIT", "UNIT_KOKU", `${saved.nama_unit} (${saved.kategori}, ${saved.status})`);
+    try {
+      const fields = { nama_unit: nama.trim(), kategori, status };
+      const saved = unit ? await repository.update("Unit_Koku", unit.unit_id, fields) : await repository.create("Unit_Koku", fields);
+      await writeAudit(user, unit ? "KEMASKINI_UNIT" : "TAMBAH_UNIT", "UNIT_KOKU", `${saved.nama_unit} (${saved.kategori}, ${saved.status})`);
+    } catch (e) {
+      showError(e);
+      setSaving(false);
+      return;
+    }
     onSaved();
   }
 

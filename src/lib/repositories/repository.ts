@@ -15,6 +15,8 @@ export interface Repository {
   get<T extends TableName>(table: T, id: string): Promise<TableMap[T] | null>;
   /** Insert a row. A missing primary key is generated; a duplicate key throws. */
   create<T extends TableName>(table: T, row: TableMap[T] | Omit<TableMap[T], KeyOf<T>>): Promise<TableMap[T]>;
+  /** Insert several rows in one write (bulk import). Same rules as create. */
+  createMany<T extends TableName>(table: T, rows: (TableMap[T] | Omit<TableMap[T], KeyOf<T>>)[]): Promise<TableMap[T][]>;
   /** Merge fields into an existing row. The primary key cannot change. Throws if not found. */
   update<T extends TableName>(table: T, id: string, patch: Partial<TableMap[T]>): Promise<TableMap[T]>;
   /** Delete a row. Returns false if it did not exist. */
