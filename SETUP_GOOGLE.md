@@ -17,7 +17,7 @@ Panduan menyambungkan aplikasi kepada Google Sheet dan dua folder Google Drive s
 
 ## 2. Kongsi Sheet dan folder
 
-Kongsi ketiga-tiga item berikut sebagai **Editor** kepada emel Service Account:
+Kongsi **Google Sheet** sebagai **Editor** kepada emel Service Account:
 
 | Item | ID |
 | --- | --- |
@@ -25,19 +25,35 @@ Kongsi ketiga-tiga item berikut sebagai **Editor** kepada emel Service Account:
 | Folder gambar laporan | `1dzrQzn5gIYRysdAhRQqHDUc1oNlg45Om` |
 | Folder borang PDF | `1TVbDyOQCAab931NjOdxn3Co3w_HQM9XO` |
 
-### Penting: kuota storan Drive
+Dua folder Drive berada dalam **My Drive**. Service Account tiada kuota storan di situ
+(ralat *"Service Accounts do not have storage quota"*), jadi muat naik ke Drive menggunakan
+**akaun Google pemilik folder** melalui OAuth (langkah 2A). Sheet kekal menggunakan Service Account.
 
-Service Account **tiada kuota storan sendiri**. Jika kedua-dua folder berada dalam *My Drive*
-akaun Gmail/peribadi, muat naik gambar dan borang boleh ditolak dengan ralat
-*"Service Accounts do not have storage quota"*. Penyelesaian yang disyorkan:
+> Disyorkan: folder dimiliki oleh **akaun Google khas sekolah/unit** (bukan akaun peribadi guru),
+> kerana token OAuth memberi aplikasi akses ke Drive akaun itu, dan gambar menggunakan kuota storannya.
 
-- Gunakan **Shared Drive** (perlu Google Workspace, cth. akaun Workspace MRSM/MARA):
-  cipta Shared Drive, tambah Service Account sebagai **Content manager**, cipta dua folder
-  di dalamnya, dan gantikan dua ID folder dalam `.env.local`.
+## 2A. Kebenaran Drive akaun pemilik folder (sekali sahaja)
 
-`npm run init-sheets` menyemak perkara ini dan memaparkan amaran jika folder bukan dalam Shared Drive.
-Jika Shared Drive tidak tersedia, beritahu pembangun. Alternatifnya ialah muat naik
-menggunakan akaun pemilik folder (OAuth), yang memerlukan perubahan kod kecil.
+1. Dalam projek Google Cloud yang sama: **APIs & Services → OAuth consent screen**
+   - User type: **External**; isi nama aplikasi (cth. *Pembangunan Bakat MRSM*) dan emel sokongan.
+   - Tambah emel akaun pemilik folder sebagai *test user*, kemudian tekan **Publish app** →
+     status **In production**. (Dalam status *Testing*, token tamat selepas 7 hari dan muat naik akan gagal.)
+     Aplikasi tidak perlu disahkan oleh Google kerana hanya akaun pemilik yang log masuk;
+     skrin "Google hasn't verified this app" boleh diteruskan melalui *Advanced → Go to …*.
+2. **Credentials → Create credentials → OAuth client ID → Desktop app**. Salin Client ID dan
+   Client Secret ke `.env.local` (`GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`).
+3. Jalankan, dan log masuk dengan akaun **pemilik** kedua-dua folder:
+
+   ```powershell
+   npm run drive-auth
+   ```
+
+   Skrip menyemak akses tulis ke kedua-dua folder dan memaparkan `GOOGLE_OAUTH_REFRESH_TOKEN=…`.
+   Salin baris itu ke `.env.local`. Rahsiakan token ini seperti kata laluan.
+4. Untuk membatalkan akses kelak: <https://myaccount.google.com/permissions> → buang aplikasi ini.
+
+Jika kemudian folder dipindahkan ke **Shared Drive** (Google Workspace), kosongkan tiga nilai
+`GOOGLE_OAUTH_*`, tambah Service Account sebagai *Content manager* Shared Drive, dan kemas kini ID folder.
 
 ## 3. Isi `.env.local`
 
@@ -45,6 +61,7 @@ Salin `.env.example` → `.env.local`, kemudian isi:
 
 - `GOOGLE_SERVICE_ACCOUNT_EMAIL` — emel Service Account.
 - `GOOGLE_PRIVATE_KEY` — nilai `private_key` dari fail JSON, dalam tanda petik, dengan `\n` dikekalkan.
+- `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_REFRESH_TOKEN` — dari langkah 2A.
 - `SESSION_SECRET` — kunci rawak ≥ 32 aksara:
   `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`
 - Biarkan `DATA_PROVIDER=mock` buat sementara.
@@ -59,7 +76,7 @@ Skrip ini selamat dijalankan berulang kali:
 - mencipta tab yang tiada (13 tab) dan baris pengepala, serta membekukan baris 1;
 - menambah lajur yang tiada di hujung pengepala sedia ada (tidak memadam data);
 - mencipta Super Admin pertama **hanya jika** tab `Users` masih kosong;
-- menyemak akses Service Account ke dua folder Drive.
+- menyemak akses tulis ke dua folder Drive (menggunakan token pemilik jika ada).
 
 ## 5. Tukar ke Google Sheets
 

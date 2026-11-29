@@ -1,17 +1,18 @@
 import "server-only";
 import { Readable } from "node:stream";
 import { drive as driveApi, type drive_v3 } from "@googleapis/drive";
-import { env, googleAuth } from "./auth";
+import { driveAuth, env } from "./auth";
 
 /**
  * Report photos go to GOOGLE_DRIVE_IMAGES_FOLDER_ID, PDF forms to GOOGLE_DRIVE_FORMS_FOLDER_ID.
  * Files stay private: the app serves them through /api/fail/[id] after checking the session.
- * supportsAllDrives lets both folders live in a Shared Drive (see SETUP_GOOGLE.md).
+ * Auth: the folder owner's OAuth token for My Drive folders, or the Service Account for a
+ * Shared Drive (see driveAuth and SETUP_GOOGLE.md). supportsAllDrives covers both.
  */
 export type DriveFolder = "gambar" | "borang";
 
 let api: drive_v3.Drive | null = null;
-const client = () => (api ??= driveApi({ version: "v3", auth: googleAuth() }));
+const client = () => (api ??= driveApi({ version: "v3", auth: driveAuth() }));
 
 export function folderId(folder: DriveFolder): string {
   return folder === "gambar" ? env("GOOGLE_DRIVE_IMAGES_FOLDER_ID") : env("GOOGLE_DRIVE_FORMS_FOLDER_ID");

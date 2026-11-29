@@ -13,7 +13,7 @@
  */
 import { drive as driveApi } from "@googleapis/drive";
 import { sheets as sheetsApi } from "@googleapis/sheets";
-import { JWT } from "google-auth-library";
+import { JWT, OAuth2Client } from "google-auth-library";
 import { headersOf } from "../src/lib/schema";
 import { TABLE_NAMES } from "../src/lib/types";
 
@@ -32,7 +32,14 @@ const auth = new JWT({
   scopes: ["https://www.googleapis.com/auth/spreadsheets", "https://www.googleapis.com/auth/drive"],
 });
 const sheets = sheetsApi({ version: "v4", auth });
-const drive = driveApi({ version: "v3", auth });
+// Drive uses the folder owner's OAuth token when set (My Drive folders), else the Service Account.
+const ownerToken = process.env.GOOGLE_OAUTH_REFRESH_TOKEN;
+function ownerOAuth(refreshToken: string): OAuth2Client {
+  const client = new OAuth2Client({ clientId: env("GOOGLE_OAUTH_CLIENT_ID"), clientSecret: env("GOOGLE_OAUTH_CLIENT_SECRET") });
+  client.setCredentials({ refresh_token: refreshToken });
+  return client;
+}
+const drive = driveApi({ version: "v3", auth: ownerToken ? ownerOAuth(ownerToken) : auth });
 const spreadsheetId = env("GOOGLE_SHEET_ID");
 
 function columnLetter(index: number): string {
@@ -121,11 +128,11 @@ async function checkFolder(label: string, id: string): Promise<void> {
   try {
     const f = await drive.files.get({ fileId: id, fields: "name,mimeType,driveId,capabilities(canAddChildren)", supportsAllDrives: true });
     if (f.data.mimeType !== "application/vnd.google-apps.folder") return console.log(`✗ ${label}: ID ini bukan folder.`);
-    if (!f.data.capabilities?.canAddChildren) return console.log(`✗ ${label} "${f.data.name}": Service Account belum diberi akses Editor.`);
+    if (!f.data.capabilities?.canAddChildren) return console.log(`✗ ${label} "${f.data.name}": ${ownerToken ? "akaun pemilik (OAuth) tiada akses tulis" : "Service Account belum diberi akses Editor"}.`);
     console.log(
-      f.data.driveId
-        ? `✓ ${label} "${f.data.name}": boleh ditulis (Shared Drive).`
-        : `! ${label} "${f.data.name}": boleh ditulis, tetapi berada dalam My Drive. Service Account mungkin ditolak dengan ralat kuota storan semasa muat naik — lihat SETUP_GOOGLE.md (gunakan Shared Drive).`,
+      f.data.driveId || ownerToken
+        ? `✓ ${label} "${f.data.name}": boleh ditulis (${ownerToken ? "akaun pemilik melalui OAuth" : "Shared Drive"}).`
+        : `! ${label} "${f.data.name}": boleh ditulis, tetapi berada dalam My Drive. Service Account mungkin ditolak dengan ralat kuota storan semasa muat naik — jalankan npm run drive-auth (lihat SETUP_GOOGLE.md).`,
     );
   } catch (e) {
     console.log(`✗ ${label}: tidak boleh diakses (${(e as Error).message}). Kongsi folder sebagai Editor kepada ${process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL}.`);
