@@ -95,6 +95,8 @@ export interface RancanganTahunan {
   status: RancanganStatus;
   disahkan_oleh: string | null;
   tarikh_sah: string | null;
+  /** Reviewer's comment when returned as PERLU_PEMBETULAN. Added in Phase 4: the sheet needs this header too. */
+  ulasan: string | null;
 }
 
 /** Tab: Laporan_Pertemuan */

@@ -32,7 +32,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Utama", icon: House, anyOf: [], fasa: 2 },
   { href: "/dashboard/laporan", label: "Laporan", icon: FileText, anyOf: ["laporan:fill", "laporan:manage"], fasa: 4 },
   { href: "/dashboard/semakan", label: "Semakan", icon: ClipboardCheck, anyOf: ["laporan:review", "laporan:confirm"], fasa: 4 },
-  { href: "/dashboard/rancangan-tahunan", label: "Rancangan", icon: CalendarRange, anyOf: ["rancangan:fill", "laporan:confirm"], fasa: 4 },
+  { href: "/dashboard/rancangan-tahunan", label: "Rancangan", icon: CalendarRange, anyOf: ["rancangan:fill", "laporan:review", "laporan:confirm"], fasa: 4 },
   { href: "/dashboard/ahli", label: "Ahli", icon: Users, anyOf: ["ahli:register"], fasa: 4 },
   { href: "/dashboard/admin", label: "Admin", icon: Settings2, anyOf: ["unit:manage"], fasa: 3 },
   { href: "/dashboard/super-admin", label: "Pengguna", icon: UserCog, anyOf: ["users:manage", "audit:view"], fasa: 3 },

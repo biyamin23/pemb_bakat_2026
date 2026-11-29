@@ -2,14 +2,26 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Bell } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthContext";
 import { repository } from "@/lib/repositories";
 
-/** Bell with the user's unread notification count. The list itself is built in Phase 4. */
+/** Fired after notifications are marked read, so the bell recounts without a navigation. */
+export const NOTIFIKASI_CHANGED = "pb:notifikasi-changed";
+
+/** Bell with the user's unread notification count; recounts on every page change. */
 export function NotificationBell() {
   const { user } = useAuth();
+  const pathname = usePathname();
   const [unread, setUnread] = useState(0);
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    const bump = () => setVersion((v) => v + 1);
+    window.addEventListener(NOTIFIKASI_CHANGED, bump);
+    return () => window.removeEventListener(NOTIFIKASI_CHANGED, bump);
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -22,7 +34,7 @@ export function NotificationBell() {
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [user, pathname, version]);
 
   const label = unread > 0 ? `Notifikasi, ${unread} belum dibaca` : "Notifikasi";
 

@@ -9,7 +9,7 @@ import type { KeyOf, Repository } from "./repository";
  * Call resetMockData() to go back to the seed data.
  */
 
-const STORAGE_KEY = "pb-mrsm-mock-v1";
+const STORAGE_KEY = "pb-mrsm-mock-v2";
 
 type Store = { [T in TableName]: TableMap[T][] };
 
@@ -42,11 +42,21 @@ function load(): Store {
   return memory;
 }
 
-function save(store: Store): void {
+export const STORAGE_FULL_MESSAGE =
+  "Storan pelayar penuh (data mock). Buang beberapa gambar atau set semula data mock, kemudian cuba lagi.";
+
+/**
+ * Persists the store. Returns false only when localStorage exists but rejects the write
+ * (quota exceeded); callers then undo their change and throw, so memory and storage agree.
+ */
+function save(store: Store): boolean {
+  const target = storage();
+  if (!target) return true; // no localStorage (server, private mode): memory only
   try {
-    storage()?.setItem(STORAGE_KEY, JSON.stringify(store));
+    target.setItem(STORAGE_KEY, JSON.stringify(store));
+    return true;
   } catch {
-    // Quota exceeded or blocked: keep working from memory.
+    return false;
   }
 }
 
@@ -96,8 +106,12 @@ export const mockRepository: Repository = {
     if (store[table].some((r) => idOf(table, r) === id)) {
       throw new Error(`${table}: rekod dengan ${key} "${id}" sudah wujud`);
     }
-    (store[table] as unknown as Row[]).push(clone(row));
-    save(store);
+    const rows = store[table] as unknown as Row[];
+    rows.push(clone(row));
+    if (!save(store)) {
+      rows.pop();
+      throw new Error(STORAGE_FULL_MESSAGE);
+    }
     return clone(row) as unknown as TableMap[typeof table];
   },
 
@@ -108,9 +122,13 @@ export const mockRepository: Repository = {
     if (index === -1) throw new Error(`${table}: rekod "${id}" tidak dijumpai`);
 
     const key = keyOf(table);
-    const updated: Row = { ...rows[index], ...patch, [key]: rows[index][key] };
+    const previous = rows[index];
+    const updated: Row = { ...previous, ...patch, [key]: previous[key] };
     rows[index] = updated;
-    save(store);
+    if (!save(store)) {
+      rows[index] = previous;
+      throw new Error(STORAGE_FULL_MESSAGE);
+    }
     return clone(updated) as unknown as TableMap[typeof table];
   },
 
@@ -119,8 +137,11 @@ export const mockRepository: Repository = {
     const rows = store[table] as unknown as Row[];
     const index = rows.findIndex((r) => idOf(table, r) === id);
     if (index === -1) return false;
-    rows.splice(index, 1);
-    save(store);
+    const [removed] = rows.splice(index, 1);
+    if (!save(store)) {
+      rows.splice(index, 0, removed);
+      throw new Error(STORAGE_FULL_MESSAGE);
+    }
     return true;
   },
 };

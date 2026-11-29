@@ -90,11 +90,11 @@ export const seedData: SeedData = {
   ],
 
   Rancangan_Tahunan: [
-    { rt_id: "rt-01", unit_id: "unit-bb-01", tahun: 2026, isi_rancangan: "Latihan kawad mingguan, kursus asas kepolisan (Mac), perkhemahan unit (Jun), pertandingan kawad peringkat negeri (Ogos).", status: "DISAHKAN", disahkan_oleh: "u-04", tarikh_sah: "2026-01-20" },
-    { rt_id: "rt-02", unit_id: "unit-kp-01", tahun: 2026, isi_rancangan: "Bengkel Arduino asas, projek robot pengesan garisan, persediaan pertandingan robotik kebangsaan.", status: "DISAHKAN", disahkan_oleh: "u-03", tarikh_sah: "2026-01-22" },
-    { rt_id: "rt-03", unit_id: "unit-kp-02", tahun: 2026, isi_rancangan: "Bulan Bahasa Kebangsaan, pertandingan pidato dan syarahan, bengkel penulisan kreatif.", status: "DIHANTAR", disahkan_oleh: null, tarikh_sah: null },
-    { rt_id: "rt-04", unit_id: "unit-sp-01", tahun: 2026, isi_rancangan: "Latihan kecergasan, liga dalaman antara rumah sukan, perlawanan persahabatan.", status: "DRAF", disahkan_oleh: null, tarikh_sah: null },
-    { rt_id: "rt-05", unit_id: "unit-skp-01", tahun: 2026, isi_rancangan: "Mesyuarat agung, kursus kepimpinan, program khidmat masyarakat.", status: "PERLU_PEMBETULAN", disahkan_oleh: null, tarikh_sah: null },
+    { rt_id: "rt-01", unit_id: "unit-bb-01", tahun: 2026, isi_rancangan: "Latihan kawad mingguan, kursus asas kepolisan (Mac), perkhemahan unit (Jun), pertandingan kawad peringkat negeri (Ogos).", status: "DISAHKAN", disahkan_oleh: "u-04", tarikh_sah: "2026-01-20", ulasan: null },
+    { rt_id: "rt-02", unit_id: "unit-kp-01", tahun: 2026, isi_rancangan: "Bengkel Arduino asas, projek robot pengesan garisan, persediaan pertandingan robotik kebangsaan.", status: "DISAHKAN", disahkan_oleh: "u-03", tarikh_sah: "2026-01-22", ulasan: null },
+    { rt_id: "rt-03", unit_id: "unit-kp-02", tahun: 2026, isi_rancangan: "Bulan Bahasa Kebangsaan, pertandingan pidato dan syarahan, bengkel penulisan kreatif.", status: "DIHANTAR", disahkan_oleh: null, tarikh_sah: null, ulasan: null },
+    { rt_id: "rt-04", unit_id: "unit-sp-01", tahun: 2026, isi_rancangan: "Latihan kecergasan, liga dalaman antara rumah sukan, perlawanan persahabatan.", status: "DRAF", disahkan_oleh: null, tarikh_sah: null, ulasan: null },
+    { rt_id: "rt-05", unit_id: "unit-skp-01", tahun: 2026, isi_rancangan: "Mesyuarat agung, kursus kepimpinan, program khidmat masyarakat.", status: "PERLU_PEMBETULAN", disahkan_oleh: null, tarikh_sah: null, ulasan: "Sila nyatakan tarikh dan sasaran bagi setiap program." },
   ],
 
   Laporan_Pertemuan: [

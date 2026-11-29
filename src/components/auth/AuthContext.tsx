@@ -6,6 +6,7 @@ import { ROLE_LABELS } from "@/lib/permissions";
 import { repository } from "@/lib/repositories";
 import type { Role, User, UserRole } from "@/lib/types";
 import { normalizeNoGaji } from "@/lib/utils/normalize";
+import type { Actor } from "@/lib/workflow";
 
 /**
  * Client-side session for Phases 1–5 (mock data).
@@ -163,6 +164,12 @@ export function assignmentLabel(assignment: UserRole, unitNames: Record<string, 
   const role = ROLE_LABELS[assignment.role];
   const unit = assignment.unit_id ? unitNames[assignment.unit_id] : null;
   return unit ? `${role} · ${unit}` : role;
+}
+
+/** The signed-in user acting through the active role, for workflow calls. Null until signed in. */
+export function useActor(): Actor | null {
+  const { user, active } = useAuth();
+  return user && active ? { user, role: active.role, unitId: active.unit_id } : null;
 }
 
 export function useAuth(): AuthContextValue {
