@@ -105,6 +105,7 @@ export const seedData: SeedData = {
       disediakan_oleh: "u-09", jawatan_penyedia: "Guru Penasihat Kadet Polis", status: "DISAHKAN",
       disemak_oleh: "u-05", disahkan_oleh: "u-04", jawatan_pengesah: "Ketua Penyelaras Kokurikulum",
       ulasan: null, tarikh_cipta: "2026-02-04T18:20:00+08:00",
+      tarikh_semak: "2026-02-06T09:15:00+08:00", tarikh_sah: "2026-02-07T11:30:00+08:00",
     },
     {
       laporan_id: "lp-02", unit_id: "unit-bb-01", kategori: "BB", tarikh: "2026-02-11", bil_pertemuan: 2,
@@ -113,6 +114,7 @@ export const seedData: SeedData = {
       disediakan_oleh: "u-09", jawatan_penyedia: "Guru Penasihat Kadet Polis", status: "DISEMAK",
       disemak_oleh: "u-05", disahkan_oleh: null, jawatan_pengesah: null,
       ulasan: null, tarikh_cipta: "2026-02-11T17:45:00+08:00",
+      tarikh_semak: "2026-02-13T10:00:00+08:00", tarikh_sah: null,
     },
     {
       laporan_id: "lp-03", unit_id: "unit-kp-01", kategori: "KP", tarikh: "2026-02-05", bil_pertemuan: 1,
@@ -120,7 +122,7 @@ export const seedData: SeedData = {
       aktiviti: "Demonstrasi papan Arduino dan sensor, aktiviti berkumpulan.", gambar_urls: [],
       disediakan_oleh: "u-10", jawatan_penyedia: "Guru Penasihat Kelab Robotik", status: "DIHANTAR",
       disemak_oleh: null, disahkan_oleh: null, jawatan_pengesah: null,
-      ulasan: null, tarikh_cipta: "2026-02-05T17:00:00+08:00",
+      ulasan: null, tarikh_cipta: "2026-02-05T17:00:00+08:00", tarikh_semak: null, tarikh_sah: null,
     },
     {
       laporan_id: "lp-04", unit_id: "unit-kp-01", kategori: "KP", tarikh: "2026-02-12", bil_pertemuan: 2,
@@ -128,7 +130,7 @@ export const seedData: SeedData = {
       aktiviti: "Latihan membina litar.", gambar_urls: [],
       disediakan_oleh: "u-10", jawatan_penyedia: "Guru Penasihat Kelab Robotik", status: "PERLU_PEMBETULAN",
       disemak_oleh: "u-06", disahkan_oleh: null, jawatan_pengesah: null,
-      ulasan: "Sila lengkapkan butiran aktiviti dan lampirkan gambar.", tarikh_cipta: "2026-02-12T16:50:00+08:00",
+      ulasan: "Sila lengkapkan butiran aktiviti dan lampirkan gambar.", tarikh_cipta: "2026-02-12T16:50:00+08:00", tarikh_semak: null, tarikh_sah: null,
     },
     {
       laporan_id: "lp-05", unit_id: "unit-kp-01", kategori: "KP", tarikh: "2026-02-19", bil_pertemuan: 3,
@@ -136,7 +138,7 @@ export const seedData: SeedData = {
       aktiviti: "", gambar_urls: [],
       disediakan_oleh: "u-10", jawatan_penyedia: "Guru Penasihat Kelab Robotik", status: "DRAF",
       disemak_oleh: null, disahkan_oleh: null, jawatan_pengesah: null,
-      ulasan: null, tarikh_cipta: "2026-02-19T16:40:00+08:00",
+      ulasan: null, tarikh_cipta: "2026-02-19T16:40:00+08:00", tarikh_semak: null, tarikh_sah: null,
     },
   ],
 

@@ -9,7 +9,7 @@ import type { KeyOf, Repository } from "./repository";
  * Call resetMockData() to go back to the seed data.
  */
 
-const STORAGE_KEY = "pb-mrsm-mock-v2";
+const STORAGE_KEY = "pb-mrsm-mock-v3";
 
 type Store = { [T in TableName]: TableMap[T][] };
 

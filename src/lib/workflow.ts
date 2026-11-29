@@ -308,6 +308,8 @@ export async function saveLaporan(
         jawatan_pengesah: null,
         ulasan: null,
         tarikh_cipta: new Date().toISOString(),
+        tarikh_semak: null,
+        tarikh_sah: null,
       });
 
   // Attendance: every current member counts; only listed members are absent.
@@ -367,13 +369,18 @@ export async function reviewLaporan(
   const label = `Laporan Pertemuan Bil. ${laporan.bil_pertemuan} ${unitName}`;
   const uid = actor.user.user_id;
   if (to === "DISEMAK") {
-    await repository.update("Laporan_Pertemuan", laporan.laporan_id, { status: to, disemak_oleh: uid });
+    await repository.update("Laporan_Pertemuan", laporan.laporan_id, {
+      status: to,
+      disemak_oleh: uid,
+      tarikh_semak: new Date().toISOString(),
+    });
     await notify(await pengesah(), uid, `${label} telah disemak dan menunggu pengesahan.`);
   } else if (to === "DISAHKAN") {
     await repository.update("Laporan_Pertemuan", laporan.laporan_id, {
       status: to,
       disahkan_oleh: uid,
       jawatan_pengesah: actor.user.jawatan || ROLE_LABELS[actor.role],
+      tarikh_sah: new Date().toISOString(),
     });
     await notify(await penasihatOf(laporan.unit_id), uid, `${label} telah disahkan.`);
   } else {

@@ -119,6 +119,10 @@ export interface LaporanPertemuan {
   jawatan_pengesah: string | null;
   ulasan: string | null;
   tarikh_cipta: string;
+  /** When the Penyelaras marked it DISEMAK. Added in Phase 5: the sheet needs this header too. */
+  tarikh_semak: string | null;
+  /** When it was DISAHKAN. Added in Phase 5: the sheet needs this header too. */
+  tarikh_sah: string | null;
 }
 
 /** Tab: Kehadiran */

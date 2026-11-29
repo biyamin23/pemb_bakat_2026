@@ -113,3 +113,19 @@ body {
     opacity: 0.6;
   }
 }
+
+/* Official A4 report (src/components/laporan/LaporanCetak.tsx). */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+  .laporan-a4 {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

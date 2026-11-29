@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Check, ClipboardCheck, FileSearch, Pencil, RotateCcw } from "lucide-react";
+import { Check, ClipboardCheck, FileSearch, Pencil, Printer, RotateCcw } from "lucide-react";
 import { useActor } from "@/components/auth/AuthContext";
 import { ClayBadge } from "@/components/ui/ClayBadge";
 import { ClayButton } from "@/components/ui/ClayButton";
@@ -169,11 +169,20 @@ export function LaporanDetail() {
         </p>
         <p>
           <span className="text-muted">Disemak oleh:</span> {data.penyemak ?? "—"}
+          {laporan.tarikh_semak && <span className="text-muted"> ({formatMasa(laporan.tarikh_semak)})</span>}
         </p>
         <p>
           <span className="text-muted">Disahkan oleh:</span> {data.pengesah ? `${data.pengesah} · ${laporan.jawatan_pengesah}` : "—"}
+          {laporan.tarikh_sah && <span className="text-muted"> ({formatMasa(laporan.tarikh_sah)})</span>}
         </p>
       </ClayCard>
+
+      {laporan.status === "DISAHKAN" && (
+        <Link href={`/cetak/laporan/${laporan.laporan_id}`} className="clay-btn clay-btn-primary">
+          <Printer aria-hidden className="size-5" />
+          Muat Turun / Cetak PDF
+        </Link>
+      )}
 
       {(editable || actions.length > 0) && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
