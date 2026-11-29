@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, GraduationCap, LogIn, UserRound } from "lucide-react";
+import { ChevronDown, LogIn, UserRound } from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
 import { useAuth } from "@/components/auth/AuthContext";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { ClayCard } from "@/components/ui/ClayCard";
@@ -72,9 +73,7 @@ export function LoginScreen() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-4 py-10">
       <header className="flex flex-col items-center gap-3 text-center">
-        <span className="clay-card flex size-20 items-center justify-center rounded-full">
-          <GraduationCap aria-hidden className="size-10 text-primary" />
-        </span>
+        <Logo priority className="h-24" />
         <div>
           <h1 className="text-2xl font-bold">Pembangunan Bakat MRSM</h1>
           <p className="mt-1 text-muted">Sistem Pengurusan Kokurikulum</p>

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, GraduationCap, Loader2, Printer } from "lucide-react";
+import { ArrowLeft, Loader2, Printer } from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
 import { useActor, useAuth } from "@/components/auth/AuthContext";
 import { useAsyncData } from "@/lib/hooks/useAsyncData";
 import { KATEGORI_LABELS } from "@/lib/permissions";
@@ -117,9 +118,7 @@ export function LaporanCetak() {
         className="laporan-a4 w-full max-w-[210mm] bg-white p-5 text-[12px] leading-snug text-black shadow-[var(--shadow-clay)] sm:p-[14mm] print:max-w-none print:p-0 print:shadow-none"
       >
         <header className="flex items-center gap-3 border-b-2 border-black pb-3">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-full border-2 border-[#2a55d8] text-[#2a55d8]">
-            <GraduationCap aria-hidden className="size-7" />
-          </span>
+          <Logo priority className="h-16 shrink-0" />
           <div className="min-w-0 flex-1">
             <p className="text-lg font-extrabold tracking-wide">PEMBANGUNAN BAKAT MRSM</p>
             <p className="font-semibold">LAPORAN PERTEMUAN KOKURIKULUM</p>

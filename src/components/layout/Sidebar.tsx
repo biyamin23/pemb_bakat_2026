@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { GraduationCap, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
 import { assignmentLabel, useAuth } from "@/components/auth/AuthContext";
 import { ClayButton } from "@/components/ui/ClayButton";
 import { isActivePath, navForRole } from "@/lib/navigation";
@@ -18,9 +19,7 @@ export function Sidebar({ onLogout }: { onLogout: () => void }) {
   return (
     <aside className="fixed inset-y-0 left-0 z-20 hidden w-72 flex-col gap-5 overflow-y-auto p-5 md:flex">
       <div className="flex items-center gap-3 px-1">
-        <span className="clay-card flex size-11 shrink-0 items-center justify-center rounded-2xl">
-          <GraduationCap aria-hidden className="size-6 text-primary" />
-        </span>
+        <Logo alt="" className="h-11 shrink-0" />
         <p className="font-bold leading-tight">Pembangunan Bakat MRSM</p>
       </div>
 
