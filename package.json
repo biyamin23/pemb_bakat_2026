@@ -7,8 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "init-sheets": "tsx --env-file=.env.local scripts/init-sheets.ts",
-    "drive-auth": "tsx --env-file=.env.local scripts/drive-auth.ts"
+    "init-sheets": "tsx --env-file=.env.local scripts/init-sheets.ts"
   },
   "dependencies": {
     "@googleapis/drive": "^27.1.0",
