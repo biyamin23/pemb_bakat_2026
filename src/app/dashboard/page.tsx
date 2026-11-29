@@ -1,17 +1,30 @@
 "use client";
 
-import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { assignmentLabel, useAuth } from "@/components/auth/AuthContext";
+import { AdminDashboard } from "@/components/dashboard/AdminDashboard";
+import { PenasihatDashboard } from "@/components/dashboard/PenasihatDashboard";
+import { PengesahDashboard } from "@/components/dashboard/PengesahDashboard";
+import { PenyelarasDashboard } from "@/components/dashboard/PenyelarasDashboard";
+import { SuperAdminDashboard } from "@/components/dashboard/SuperAdminDashboard";
 import { ClayCard } from "@/components/ui/ClayCard";
-import { navForRole } from "@/lib/navigation";
+import { isPenasihat, isPenyelaras, roleKategori } from "@/lib/permissions";
+import type { UserRole } from "@/lib/types";
 
-/** Dashboard home. Phase 2 adds the role-specific widgets; for now it greets and lists modules. */
+function RoleDashboard({ assignment }: { assignment: UserRole }) {
+  const { role } = assignment;
+  if (role === "SUPER_ADMIN") return <SuperAdminDashboard />;
+  if (role === "ADMIN") return <AdminDashboard />;
+  if (role === "TPPB") return <PengesahDashboard withReminders={false} />;
+  if (role === "KETUA_PENYELARAS") return <PengesahDashboard withReminders />;
+  if (isPenyelaras(role)) return <PenyelarasDashboard kategori={roleKategori(role)!} />;
+  if (isPenasihat(role)) return <PenasihatDashboard unitId={assignment.unit_id} />;
+  return null;
+}
+
+/** Dashboard home: greeting plus the view for the active role. */
 export default function DashboardPage() {
-  const { user, active, activeRole, unitNames } = useAuth();
-  if (!user || !active || !activeRole) return null;
-
-  const modules = navForRole(activeRole).filter((item) => item.href !== "/dashboard");
+  const { user, active, unitNames } = useAuth();
+  if (!user || !active) return null;
 
   return (
     <div className="flex flex-col gap-5">
@@ -25,30 +38,8 @@ export default function DashboardPage() {
         </p>
       </ClayCard>
 
-      <section aria-labelledby="modules-title" className="flex flex-col gap-3">
-        <h2 id="modules-title" className="text-base font-bold">
-          Modul anda
-        </h2>
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {modules.map((item) => {
-            const Icon = item.icon;
-            return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="clay-card flex min-h-16 items-center gap-4 p-4 focus-visible:outline-3 focus-visible:outline-primary"
-                >
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-blue-800">
-                    <Icon aria-hidden className="size-5" />
-                  </span>
-                  <span className="flex-1 font-semibold">{item.label}</span>
-                  <ChevronRight aria-hidden className="size-5 text-muted" />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      {/* Keyed so switching role remounts the view and reloads its data. */}
+      <RoleDashboard key={active.assignment_id} assignment={active} />
     </div>
   );
 }
