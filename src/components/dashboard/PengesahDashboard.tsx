@@ -4,6 +4,7 @@ import { useState } from "react";
 import { BellRing, Check, ClipboardCheck, FileCheck2, Hourglass, Percent } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthContext";
 import { ClayButton } from "@/components/ui/ClayButton";
+import { writeAudit } from "@/lib/audit";
 import { useAsyncData } from "@/lib/hooks/useAsyncData";
 import { KATEGORI_LABELS, roleKategori } from "@/lib/permissions";
 import { repository } from "@/lib/repositories";
@@ -69,14 +70,12 @@ export function PengesahDashboard({ withReminders }: { withReminders: boolean })
       dibaca: false,
       tarikh: new Date().toISOString(),
     });
-    await repository.create("Audit_Logs", {
-      user_id: user.user_id,
-      no_gaji: user.no_gaji,
-      aksi: "HANTAR_PERINGATAN",
-      modul: "NOTIFIKASI",
-      butiran: `Kepada ${item.penyelaras.nama} (${item.kategori}, ${item.count} laporan)`,
-      masa: new Date().toISOString(),
-    });
+    await writeAudit(
+      user,
+      "HANTAR_PERINGATAN",
+      "NOTIFIKASI",
+      `Kepada ${item.penyelaras.nama} (${item.kategori}, ${item.count} laporan)`,
+    );
     setSent((prev) => new Set(prev).add(key));
     setSending(null);
   }

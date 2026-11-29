@@ -46,7 +46,7 @@ export function AdminDashboard() {
       <QuickLinks
         links={[
           { href: "/dashboard/admin/pelajar", label: "Daftar Pelajar", icon: UserPlus },
-          { href: "/dashboard/admin/import", label: "Import CSV/Excel", icon: FileUp },
+          { href: "/dashboard/admin/pelajar#import", label: "Import CSV/Excel", icon: FileUp },
           { href: "/dashboard/admin/unit", label: "Unit Koku", icon: Boxes },
           { href: "/dashboard/admin/penasihat", label: "Guru Penasihat", icon: School },
         ]}

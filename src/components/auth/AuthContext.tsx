@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { writeAudit } from "@/lib/audit";
 import { ROLE_LABELS } from "@/lib/permissions";
 import { repository } from "@/lib/repositories";
 import type { Role, User, UserRole } from "@/lib/types";
@@ -64,15 +65,8 @@ function writeSession(session: StoredSession | null): void {
   }
 }
 
-async function audit(user: User | null, noGaji: string, aksi: string, butiran: string): Promise<void> {
-  await repository.create("Audit_Logs", {
-    user_id: user?.user_id ?? null,
-    no_gaji: noGaji,
-    aksi,
-    modul: "AUTH",
-    butiran,
-    masa: new Date().toISOString(),
-  });
+function audit(user: User | null, noGaji: string, aksi: string, butiran: string): Promise<void> {
+  return writeAudit({ user_id: user?.user_id ?? null, no_gaji: noGaji }, aksi, "AUTH", butiran);
 }
 
 /** Loads a user's roles and unit names. Returns null if the user cannot sign in. */
