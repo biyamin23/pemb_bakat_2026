@@ -17,6 +17,15 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Pembangunan Bakat MRSM",
   description: "Sistem pengurusan kokurikulum dan laporan pertemuan MRSM",
+  // og:image comes from app/opengraph-image.png; on Vercel its URL uses the production domain.
+  openGraph: {
+    title: "Pembangunan Bakat MRSM",
+    description: "Sistem pengurusan kokurikulum dan laporan pertemuan MRSM",
+    siteName: "Pembangunan Bakat MRSM",
+    locale: "ms_MY",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
