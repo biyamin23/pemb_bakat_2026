@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Manual Pengguna · Pembangunan Bakat MRSM</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #1e293b; margin: 0; }
+  h1, h2, h3 { color: #1e3a8a; margin: 0; }
+  h2 { font-size: 17pt; padding-bottom: 3mm; border-bottom: 2px solid #1d4ed8; margin-bottom: 5mm; }
+  h3 { font-size: 12pt; margin-bottom: 1.5mm; }
+  p { margin: 0 0 2mm; }
+  ol, ul { margin: 0 0 2mm; padding-left: 5mm; }
+  li { margin-bottom: 1mm; }
+  b { color: #0f172a; }
+  .role { page-break-before: always; }
+  .lead { color: #475569; margin-bottom: 5mm; }
+  .step { display: grid; grid-template-columns: 1fr 50mm; gap: 6mm; align-items: start; margin-bottom: 6mm; page-break-inside: avoid; }
+  .step.two { grid-template-columns: 1fr 50mm 50mm; }
+  .step img { width: 50mm; border: 1px solid #cbd5e1; border-radius: 3mm; box-shadow: 0 1mm 2mm rgba(15,23,42,.08); }
+  .num { display: inline-block; min-width: 6mm; height: 6mm; line-height: 6mm; text-align: center; border-radius: 3mm; background: #1d4ed8; color: #fff; font-weight: 700; font-size: 9pt; margin-right: 2mm; }
+  .tip { background: #eff6ff; border-left: 3px solid #1d4ed8; padding: 2.5mm 3.5mm; border-radius: 1.5mm; margin: 2mm 0; font-size: 9.5pt; }
+  .warn { background: #fef3c7; border-left-color: #d97706; }
+  .btn { display: inline-block; padding: 0 2mm; border: 1px solid #94a3b8; border-radius: 1.5mm; background: #f8fafc; font-weight: 600; font-size: 9.5pt; white-space: nowrap; }
+  table { border-collapse: collapse; width: 100%; font-size: 9.5pt; margin-bottom: 4mm; }
+  th, td { border: 1px solid #cbd5e1; padding: 1.8mm 2.5mm; text-align: left; vertical-align: top; }
+  th { background: #eff6ff; color: #1e3a8a; }
+  .cover { height: 260mm; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .cover img { width: 38mm; margin-bottom: 8mm; }
+  .cover h1 { font-size: 26pt; margin-bottom: 3mm; }
+  .cover .sub { font-size: 14pt; color: #334155; margin-bottom: 12mm; }
+  .cover .meta { font-size: 10pt; color: #475569; }
+  .toc { margin-top: 14mm; text-align: left; font-size: 11pt; }
+  .toc li { margin-bottom: 1.5mm; }
+  .flow { display: flex; align-items: center; gap: 2mm; flex-wrap: wrap; margin: 3mm 0 4mm; font-size: 9.5pt; }
+  .pill { padding: 1mm 3mm; border-radius: 4mm; font-weight: 700; }
+  .s1 { background: #e2e8f0; } .s2 { background: #dbeafe; color: #1e40af; } .s3 { background: #fef3c7; color: #92400e; } .s4 { background: #dcfce7; color: #166534; } .s5 { background: #fee2e2; color: #991b1b; }
+  .arrow { color: #64748b; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <img src="../../public/logo-mrsm.webp" alt="Logo MRSM">
+  <h1>Manual Pengguna</h1>
+  <div class="sub">Sistem Pembangunan Bakat MRSM<br>Pengurusan Kokurikulum</div>
+  <div class="meta">Untuk: Penasihat · Penyelaras · Ketua Penyelaras · TPPB · Admin<br>Alamat: <b>https://pemb-bakat-2026.vercel.app</b><br>Versi Disember 2026</div>
+  <ol class="toc">
+    <li>Bermula (semua pengguna)</li>
+    <li>Aliran laporan</li>
+    <li>Guru Penasihat</li>
+    <li>Penyelaras Kategori</li>
+    <li>Ketua Penyelaras</li>
+    <li>TPPB</li>
+    <li>Admin</li>
+    <li>Masalah biasa</li>
+  </ol>
+</section>
+
+<!-- 1 -->
+<section class="role">
+  <h2>1. Bermula (semua pengguna)</h2>
+  <p class="lead">Sistem ini dibuka melalui pelayar web (Chrome, Safari) di telefon atau komputer. Tiada aplikasi perlu dipasang.</p>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">1</span>Log masuk</h3>
+      <ol>
+        <li>Buka <b>https://pemb-bakat-2026.vercel.app</b>.</li>
+        <li>Masukkan <b>No Gaji</b> anda.</li>
+        <li>Tekan <span class="btn">Masuk</span>.</li>
+      </ol>
+      <div class="tip">Tiada kata laluan. Jika No Gaji tidak diterima, hubungi Super Admin untuk didaftarkan.</div>
+      <div class="tip warn">Sesi tamat apabila pelayar ditutup atau selepas 12 jam. Jangan log masuk di telefon orang lain; tekan <b>Log Keluar</b> selepas guna.</div>
+    </div>
+    <img src="img/umum-log-masuk.png" alt="">
+  </div>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">2</span>Menu dan notifikasi</h3>
+      <ul>
+        <li><b>Menu bawah</b> (telefon) atau menu kiri (komputer) memaparkan modul mengikut peranan anda.</li>
+        <li><b>Lagi</b>: Maklumat (pemakluman &amp; takwim), Muat Turun (borang PDF) dan <b>Log Keluar</b>.</li>
+        <li><b>Loceng</b> di atas kanan: notifikasi. Nombor merah menunjukkan notifikasi baharu.</li>
+      </ul>
+    </div>
+    <img src="img/umum-menu-lagi.png" alt="">
+  </div>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">3</span>Tukar peranan (jika ada lebih daripada satu)</h3>
+      <p>Guru yang memegang beberapa peranan (contoh: Penyelaras SP dan Penasihat Kelab) akan melihat kotak <b>Peranan aktif</b> di atas.</p>
+      <ol>
+        <li>Tekan kotak <b>Peranan aktif</b>.</li>
+        <li>Pilih peranan yang hendak digunakan.</li>
+      </ol>
+      <p>Menu dan data akan bertukar mengikut peranan yang dipilih.</p>
+    </div>
+    <img src="img/umum-tukar-peranan.png" alt="">
+  </div>
+
+  <div class="step two">
+    <div>
+      <h3><span class="num">4</span>Maklumat dan Muat Turun</h3>
+      <ul>
+        <li><b>Maklumat</b>: pemakluman dan takwim kokurikulum terkini daripada Admin.</li>
+        <li><b>Muat Turun</b>: borang rasmi (PDF). Tekan nama borang untuk membuka.</li>
+      </ul>
+    </div>
+    <img src="img/umum-maklumat.png" alt="">
+    <img src="img/umum-muat-turun.png" alt="">
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="role">
+  <h2>2. Aliran laporan</h2>
+  <p class="lead">Setiap unit mesti mempunyai <b>Rancangan Tahunan</b> yang disahkan sebelum Laporan Pertemuan pertama boleh dihantar.</p>
+
+  <h3>Rancangan Tahunan</h3>
+  <div class="flow"><span class="pill s1">Draf</span><span class="arrow">→</span><span class="pill s2">Dihantar</span><span class="arrow">→</span><span class="pill s4">Disahkan</span><span class="arrow">&nbsp;atau&nbsp;</span><span class="pill s5">Perlu Pembetulan</span></div>
+  <p>Disahkan oleh Penyelaras kategori, Ketua Penyelaras atau TPPB.</p>
+
+  <h3 style="margin-top:5mm">Laporan Pertemuan</h3>
+  <div class="flow"><span class="pill s1">Draf</span><span class="arrow">→</span><span class="pill s2">Dihantar</span><span class="arrow">→</span><span class="pill s3">Disemak</span><span class="arrow">→</span><span class="pill s4">Disahkan</span></div>
+
+  <table>
+    <tr><th>Status</th><th>Siapa bertindak</th><th>Maksud</th></tr>
+    <tr><td><b>Draf</b></td><td>Guru Penasihat</td><td>Disimpan, belum dihantar. Boleh diubah.</td></tr>
+    <tr><td><b>Dihantar</b></td><td>Penyelaras kategori</td><td>Menunggu semakan Penyelaras.</td></tr>
+    <tr><td><b>Disemak</b></td><td>Ketua Penyelaras atau TPPB</td><td>Sudah disemak, menunggu pengesahan.</td></tr>
+    <tr><td><b>Disahkan</b></td><td>—</td><td>Muktamad. Boleh dicetak / disimpan sebagai PDF.</td></tr>
+    <tr><td><b>Perlu Pembetulan</b></td><td>Guru Penasihat</td><td>Dipulangkan dengan ulasan. Betulkan dan hantar semula.</td></tr>
+  </table>
+  <div class="tip">Setiap perubahan status menghantar notifikasi kepada pihak yang perlu bertindak seterusnya.</div>
+</section>
+
+<!-- 3 -->
+<section class="role">
+  <h2>3. Guru Penasihat</h2>
+  <p class="lead">Tugas: daftar ahli unit, isi Rancangan Tahunan, dan hantar Laporan Pertemuan selepas setiap pertemuan.</p>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">1</span>Halaman Utama</h3>
+      <p>Memaparkan status Rancangan Tahunan, bilangan pertemuan, bilangan ahli dan laporan terkini unit anda.</p>
+      <p>Jika tertulis <b>“Laporan Pertemuan dikunci”</b>, isi dan hantar Rancangan Tahunan dahulu.</p>
+    </div>
+    <img src="img/penasihat-utama-dikunci.png" alt="">
+  </div>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">2</span>Daftar ahli unit</h3>
+      <ol>
+        <li>Tekan <b>Ahli</b> di menu bawah.</li>
+        <li>Tekan <span class="btn">Daftar Ahli</span>.</li>
+        <li>Cari nama atau No Maktab, tandakan pelajar.</li>
+        <li>Tekan <span class="btn">Daftar … pelajar</span>.</li>
+      </ol>
+      <div class="tip">Pelajar yang sudah menjadi ahli dipaparkan kelabu. Jika pelajar tiada dalam senarai, hubungi Admin.</div>
+    </div>
+    <img src="img/penasihat-ahli-daftar.png" alt="">
+  </div>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">3</span>Isi Rancangan Tahunan</h3>
+      <ol>
+        <li>Tekan <b>Rancangan</b> di menu bawah.</li>
+        <li>Tulis program, sasaran dan tarikh bagi tahun ini.</li>
+        <li>Tekan <span class="btn">Simpan Draf</span> untuk sambung kemudian, atau <span class="btn">Hantar untuk Pengesahan</span>.</li>
+      </ol>
+      <p>Selepas dihantar, Rancangan Tahunan dikunci sehingga disahkan atau dipulangkan.</p>
+    </div>
+    <img src="img/penasihat-rancangan.png" alt="">
+  </div>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">4</span>Jika dipulangkan (Perlu Pembetulan)</h3>
+      <p>Baca <b>Ulasan penyemak</b> dalam kotak merah, betulkan teks, kemudian tekan <span class="btn">Hantar untuk Pengesahan</span> semula.</p>
+    </div>
+    <img src="img/penasihat-rancangan-pembetulan.png" alt="">
+  </div>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">5</span>Isi Laporan Pertemuan</h3>
+      <ol>
+        <li>Di halaman Utama tekan <span class="btn">Isi Laporan Pertemuan</span> (atau Laporan → <b>Laporan Baharu</b>).</li>
+        <li>Isi <b>Tarikh</b>, <b>Masa mula/tamat</b>, <b>Objektif</b> dan <b>Aktiviti</b>. Bil. pertemuan diisi automatik.</li>
+      </ol>
+    </div>
+    <img src="img/penasihat-laporan-borang.png" alt="">
+  </div>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">6</span>Kehadiran, gambar dan hantar</h3>
+      <ol>
+        <li><b>Kehadiran</b>: semua ahli ditanda hadir. <b>Nyahtanda</b> pelajar yang tidak hadir sahaja.</li>
+        <li><b>Gambar</b>: tekan <span class="btn">Tambah gambar</span> untuk ambil dari kamera atau galeri (maksimum 4). Gambar dikecilkan secara automatik.</li>
+        <li>Tekan <span class="btn">Hantar Laporan</span>. Laporan dihantar kepada Penyelaras kategori.</li>
+      </ol>
+      <div class="tip">Tiada internet atau belum siap? Tekan <span class="btn">Simpan Draf</span> dan sambung kemudian melalui menu <b>Laporan</b>.</div>
+    </div>
+    <img src="img/penasihat-laporan-gambar.png" alt="">
+  </div>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">7</span>Semak status laporan</h3>
+      <p>Menu <b>Laporan</b> menyenaraikan semua laporan unit dengan statusnya. Gunakan penapis (Draf, Dihantar, Disemak, Disahkan, Perlu Pembetulan).</p>
+      <p>Laporan <b>Perlu Pembetulan</b>: buka, baca ulasan, tekan <span class="btn">Betulkan &amp; Hantar Semula</span>. Laporan <b>Draf</b>: tekan <span class="btn">Sambung Isi / Hantar</span>.</p>
+    </div>
+    <img src="img/penasihat-laporan-senarai.png" alt="">
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="role">
+  <h2>4. Penyelaras Kategori (BB / KP / SP / SKP)</h2>
+  <p class="lead">Tugas: sahkan Rancangan Tahunan dan semak Laporan Pertemuan bagi unit dalam kategori anda.</p>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">1</span>Halaman Utama</h3>
+      <p>Memaparkan bilangan laporan <b>Menunggu semakan</b> dan <b>Dipulangkan untuk pembetulan</b>, serta senarai laporan terkini.</p>
+    </div>
+    <img src="img/penyelaras-utama.png" alt="">
+  </div>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">2</span>Sahkan Rancangan Tahunan</h3>
+      <ol>
+        <li>Tekan <b>Rancangan</b> di menu bawah. Tab <b>Menunggu</b> memaparkan rancangan yang perlu disahkan.</li>
+        <li>Baca rancangan, kemudian tekan <span class="btn">Sahkan</span>, atau <span class="btn">Pulangkan</span> dengan ulasan.</li>
+      </ol>
+      <p>Selepas disahkan, Penasihat unit itu boleh menghantar Laporan Pertemuan.</p>
+    </div>
+    <img src="img/penyelaras-rancangan.png" alt="">
+  </div>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">3</span>Senarai laporan untuk disemak</h3>
+      <p>Tekan <b>Semakan</b> di menu bawah. Tekan laporan untuk membukanya.</p>
+    </div>
+    <img src="img/penyelaras-semakan-senarai.png" alt="">
+  </div>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">4</span>Semak laporan</h3>
+      <p>Semak objektif, aktiviti, kehadiran dan gambar. Kemudian di bahagian bawah:</p>
+      <ul>
+        <li><span class="btn">Selesai Semak</span> → status <b>Disemak</b>; laporan dihantar kepada Ketua Penyelaras dan TPPB.</li>
+        <li><span class="btn">Pulangkan untuk Pembetulan</span> → laporan dikembalikan kepada Penasihat.</li>
+      </ul>
+    </div>
+    <img src="img/penyelaras-semakan-butang.png" alt="">
+  </div>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">5</span>Pulangkan dengan ulasan</h3>
+      <p>Ulasan <b>wajib</b> diisi. Tulis dengan jelas apa yang perlu dibetulkan, kemudian tekan <span class="btn">Pulangkan</span>. Penasihat akan menerima notifikasi.</p>
+    </div>
+    <img src="img/penyelaras-pulangkan.png" alt="">
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="role">
+  <h2>5. Ketua Penyelaras</h2>
+  <p class="lead">Tugas: memantau semua kategori, mengingatkan Penyelaras, dan mengesahkan laporan yang telah disemak.</p>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">1</span>Halaman Utama</h3>
+      <ul>
+        <li><b>Menunggu pengesahan</b>: laporan berstatus Disemak.</li>
+        <li><b>Sudah disahkan</b> dan <b>Purata kehadiran</b> semua laporan.</li>
+        <li><b>Penyelaras belum menyemak</b>: senarai Penyelaras yang masih ada laporan tertangguh.</li>
+      </ul>
+    </div>
+    <img src="img/ketua-utama.png" alt="">
+  </div>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">2</span>Hantar peringatan</h3>
+      <p>Tekan <span class="btn">Hantar peringatan</span> di bawah nama Penyelaras. Penyelaras akan menerima notifikasi berserta bilangan laporan yang belum disemak. Butang bertukar kepada “Dihantar hari ini”.</p>
+    </div>
+    <img src="img/ketua-semakan-senarai.png" alt="">
+  </div>
+
+  <div class="step two">
+    <div>
+      <h3><span class="num">3</span>Sahkan laporan</h3>
+      <ol>
+        <li>Tekan <b>Semakan</b>, buka laporan berstatus <b>Disemak</b>.</li>
+        <li>Tekan <span class="btn">Sahkan Laporan</span>, kemudian <span class="btn">Sahkan tindakan</span>.</li>
+      </ol>
+      <p>Nama dan jawatan anda direkodkan sebagai pengesah. Laporan juga boleh dipulangkan untuk pembetulan.</p>
+      <p>Ketua Penyelaras juga boleh mengesahkan Rancangan Tahunan melalui menu <b>Rancangan</b>.</p>
+    </div>
+    <img src="img/ketua-sahkan-butang.png" alt="">
+    <img src="img/ketua-sahkan-dialog.png" alt="">
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="role">
+  <h2>6. TPPB (Timbalan Pengetua Pembangunan Bakat)</h2>
+  <p class="lead">Tugas: memantau keseluruhan dan mengesahkan laporan. Cara mengesahkan sama seperti Ketua Penyelaras (Bahagian 5, langkah 3).</p>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">1</span>Halaman Utama</h3>
+      <p>Ringkasan laporan menunggu pengesahan, sudah disahkan dan purata kehadiran. Tekan <span class="btn">Sahkan Laporan</span> untuk ke senarai semakan.</p>
+    </div>
+    <img src="img/tppb-utama.png" alt="">
+  </div>
+
+  <div class="step two">
+    <div>
+      <h3><span class="num">2</span>Cetak atau simpan laporan rasmi (PDF)</h3>
+      <ol>
+        <li>Buka laporan berstatus <b>Disahkan</b>.</li>
+        <li>Tekan <span class="btn">Muat Turun / Cetak PDF</span>.</li>
+        <li>Tekan <span class="btn">Cetak / Simpan PDF</span>. Pilih pencetak, atau <b>Simpan sebagai PDF</b>.</li>
+      </ol>
+      <p>Laporan rasmi mengandungi logo, maklumat pertemuan, senarai kehadiran, gambar dan jejak pengesahan.</p>
+    </div>
+    <img src="img/tppb-laporan-disahkan.png" alt="">
+    <img src="img/tppb-cetak.png" alt="">
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="role">
+  <h2>7. Admin</h2>
+  <p class="lead">Tugas: mengurus data induk — unit, guru penasihat, pelajar, pemakluman, takwim dan borang. Semua di menu <b>Admin</b>. (Akaun pengguna didaftarkan oleh Super Admin.)</p>
+
+  <div class="step two">
+    <div>
+      <h3><span class="num">1</span>Unit Koku</h3>
+      <ol>
+        <li>Tekan <span class="btn">Daftar Unit</span>.</li>
+        <li>Isi <b>Nama unit</b>, pilih <b>Kategori</b> (BB, KP, SP, SKP) dan <b>Status</b>.</li>
+        <li>Tekan <span class="btn">Simpan</span>.</li>
+      </ol>
+      <p>Unit yang tidak lagi aktif: Edit → Status <b>Tidak aktif</b>.</p>
+    </div>
+    <img src="img/admin-unit.png" alt="">
+    <img src="img/admin-unit-daftar.png" alt="">
+  </div>
+
+  <div class="step two">
+    <div>
+      <h3><span class="num">2</span>Guru Penasihat</h3>
+      <ol>
+        <li>Tekan <span class="btn">Tetapkan Guru</span>.</li>
+        <li>Pilih <b>Unit</b> dan <b>Guru</b>, tekan <span class="btn">Tetapkan</span>.</li>
+      </ol>
+      <p>Seorang guru boleh menjadi penasihat lebih daripada satu unit. Tekan <b>×</b> pada nama guru untuk membuang.</p>
+      <div class="tip">Guru mesti sudah didaftarkan oleh Super Admin sebelum boleh dipilih.</div>
+    </div>
+    <img src="img/admin-penasihat.png" alt="">
+    <img src="img/admin-penasihat-tetapkan.png" alt="">
+  </div>
+
+  <div class="step two">
+    <div>
+      <h3><span class="num">3</span>Pelajar (import pukal)</h3>
+      <ol>
+        <li>Tekan <span class="btn">Import</span>, muat turun <b>Templat .xlsx</b> atau <b>.csv</b>.</li>
+        <li>Isi lajur: <b>no_maktab</b>, <b>nama</b> (wajib), rumah_sukan, tingkatan, kelas.</li>
+        <li>Tekan <span class="btn">Pilih fail CSV / Excel</span>. Semak pratonton: baris bermasalah dan No Maktab yang sudah wujud akan dilangkau.</li>
+        <li>Tekan <span class="btn">Simpan … pelajar baharu</span>.</li>
+      </ol>
+      <p>Seorang pelajar boleh juga didaftar melalui <span class="btn">Daftar</span>.</p>
+    </div>
+    <img src="img/admin-pelajar.png" alt="">
+    <img src="img/admin-pelajar-import.png" alt="">
+  </div>
+
+  <div class="step two">
+    <div>
+      <h3><span class="num">4</span>Pemakluman dan Takwim</h3>
+      <ul>
+        <li><b>Pemakluman</b> → <span class="btn">Tambah Pemakluman</span>: tajuk dan kandungan. Dipaparkan kepada semua pengguna di menu Maklumat.</li>
+        <li><b>Takwim</b> → <span class="btn">Tambah Takwim</span>: nama aktiviti, tarikh, tempat dan kategori.</li>
+      </ul>
+      <p>Gunakan ikon pensel untuk mengubah, ikon tong sampah untuk memadam.</p>
+    </div>
+    <img src="img/admin-pengumuman.png" alt="">
+    <img src="img/admin-takwim.png" alt="">
+  </div>
+
+  <div class="step">
+    <div>
+      <h3><span class="num">5</span>Borang (PDF)</h3>
+      <ol>
+        <li>Tekan <span class="btn">Tambah Borang</span>.</li>
+        <li>Isi nama borang, pilih kategori, dan pilih fail <b>PDF (maksimum 4 MB)</b>.</li>
+        <li>Tekan <span class="btn">Simpan</span>. Borang dipaparkan di menu <b>Muat Turun</b> semua pengguna.</li>
+      </ol>
+      <div class="tip">Fail disimpan secara peribadi dalam Google Drive maktab dan hanya boleh dibuka oleh pengguna yang log masuk.</div>
+    </div>
+    <img src="img/admin-borang.png" alt="">
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="role">
+  <h2>8. Masalah biasa</h2>
+  <table>
+    <tr><th style="width:38%">Masalah</th><th>Penyelesaian</th></tr>
+    <tr><td>“No Gaji tidak dijumpai” semasa log masuk</td><td>Pastikan No Gaji betul. Jika masih gagal, minta Super Admin mendaftarkan atau mengaktifkan akaun anda.</td></tr>
+    <tr><td>“Terlalu banyak cubaan”</td><td>Tunggu 15 minit, kemudian cuba semula.</td></tr>
+    <tr><td>Butang <b>Hantar</b> laporan dikunci</td><td>Rancangan Tahunan unit belum disahkan. Hantar Rancangan Tahunan dan minta Penyelaras mengesahkannya.</td></tr>
+    <tr><td>Menu atau unit yang dijangka tidak kelihatan</td><td>Semak <b>Peranan aktif</b> di atas dan tukar peranan. Jika peranan tiada, hubungi Super Admin / Admin.</td></tr>
+    <tr><td>Pelajar tiada dalam senarai Daftar Ahli</td><td>Minta Admin mendaftarkan pelajar tersebut atau mengaktifkannya semula.</td></tr>
+    <tr><td>Gambar gagal dimuat naik</td><td>Semak sambungan internet. Gunakan gambar JPEG/PNG; maksimum 4 gambar bagi setiap laporan.</td></tr>
+    <tr><td>Data terkini tidak kelihatan</td><td>Tarik ke bawah / muat semula halaman. Perubahan mungkin mengambil masa sehingga 20 saat.</td></tr>
+    <tr><td>Terlupa log keluar di komputer awam</td><td>Tutup semua tetingkap pelayar; sesi tamat secara automatik.</td></tr>
+  </table>
+  <div class="tip">Bantuan teknikal: hubungi Super Admin sistem di maktab anda.</div>
+</section>
+
+</body>
+</html>
